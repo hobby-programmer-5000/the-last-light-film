@@ -1,0 +1,14 @@
+# Render and work outputs (large; videos are in the GitHub release)
+build/
+out/
+ai/clips/
+*.blend
+*.blend1
+
+# Python
+__pycache__/
+*.pyc
+
+# Local working notes and the prompt pack handed to other video models (kept out of this repository)
+RESUME.md
+docs/PROMPT_PACK.md
