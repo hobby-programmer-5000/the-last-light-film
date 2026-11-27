@@ -1,0 +1,95 @@
+{
+ "note": "Written by the integrator directly (no workflow; weekly limit ~88%). Same pattern as prompts_S04-S08.json. S11 still shows five small heroes instead of four, so its prompt gives no count.",
+ "shots": [
+  {
+   "shot": "S01",
+   "film_len_s": 6,
+   "length_s": 7,
+   "still": "vids/src/S01_lb169.jpg",
+   "source": "orig/gemini_S01.jpg",
+   "prompt": "Animate this exact image as one continuous cinematic shot. Keep the black letterbox bars at the top and bottom, and keep the framing, colours, lighting and every element unchanged. One colossal dome-shaped cage fortress of curved dark ribs on a drum base stands far away in the haze for the whole shot. The violet lantern at its top brightens, and a band of brighter violet light slides slowly down every rib from the top toward the base like liquid light; small flocks of dark crows burst off the ribs as it passes and scatter into the sky. At the very end a violet glow fills the small gate at the base of the drum. Thin smoke from the lantern drifts to the right. The row of tiny cream army blocks along the bottom stays in place. Very slow push-in, locked horizon, no cuts. No text, no speech, no new structures. Sound: wide salt-plain wind, a distant army murmur, a deep far-off glass boom, a sliding glassy glissando, bursts of wingbeats and crow calls.",
+   "chars": 959
+  },
+  {
+   "shot": "S02",
+   "film_len_s": 6,
+   "length_s": 7,
+   "still": "vids/src/S02_lb169.jpg",
+   "source": "orig/weave_S02_1584x672.png",
+   "prompt": "Animate this exact image as one continuous cinematic shot. Keep the black letterbox bars at the top and bottom, and keep the framing, colours, lighting and every element unchanged. Exactly four heroes stand with their backs to the camera for the whole shot, left to right: a small hooded archer, a robed figure holding a ring-lens staff, a hooded swordswoman in cream with a dark-red half-cape, and a square-helmed knight with a tower shield; no one else enters the foreground. The swordswoman holds her long grey sword raised toward the low sun and the tiny gold star at its tip twinkles and grows a little brighter. Across the army ahead, the round bronze shields flash in the sun row by row from the back rows forward; banners flutter. Long shadows keep pointing toward the camera; capes and robes stir in the wind. After two seconds the camera rises slowly and tilts down a little over the glinting shields. No text, no speech. Sound: close wind, flapping cloth, creaking armour, a rolling wave of bronze clanks, a tiny glass ting, one low drum hit.",
+   "chars": 1053
+  },
+  {
+   "shot": "S09",
+   "film_len_s": 6,
+   "length_s": 8,
+   "still": "vids/src/S09_lb169.jpg",
+   "source": "orig/weave_S09_try2_1584x672.png",
+   "prompt": "Animate this exact image as one continuous cinematic shot. Keep the black letterbox bars at the top and bottom, and keep the framing, colours, lighting and every element unchanged. Exactly four heroes stand with their backs to the camera for the whole shot, left to right: a robed figure with a tall ring-lens staff, a small green-hooded archer, a hooded swordswoman in cream with a dark-red half-cape, and a teal knight with a box helm and a tower shield; they hold still, only capes stir. Exactly one tall giant in a scaled cloak with a caged violet flame for a head stands before the fortress gate, holding a staff with a small hanging lantern. The violet fire filling the gate is drawn inward and dims to a low glow, then flares back up behind the giant; the long shadows on the plaza shift slightly as the light changes. The giant stays in place; his chest slowly rises and falls and the small lantern sways. Very slow push-in, no cuts. No text, no speech. Sound: near silence, wind, a reversed whoosh of flame drawn inward, a low wordless choir hum building, one deep low boom, the flame roaring back.",
+   "chars": 1107
+  },
+  {
+   "shot": "S10",
+   "film_len_s": 5,
+   "length_s": 6,
+   "still": "vids/src/S10_lb169.jpg",
+   "source": "orig/weave_S10_1584x672.png",
+   "prompt": "Animate this exact image as one continuous perfectly top-down shot. Keep the black letterbox bars at the top and bottom, and keep the framing, colours, lighting and every element unchanged. A long band of gold sunlight crosses the hexagonal paving from the left to the dark bell-shaped giant seen from above; inside it, exactly four thin pitch-black shadow fingers stretch to the right toward the giant. The shadow fingers slowly creep a little further right as the figures at their left ends edge forward, but their tips never reach the giant. The edges of the gold band shimmer softly in a slow rhythm. The giant, the paving, the dark rubble field on the left and the bridge on the right stay still; only the small flames along the bridge flicker. Locked-off camera, no cuts, no zoom. No text, no speech, no new figures. Sound: wind only, a slow low breathing drone, faint slow footsteps.",
+   "chars": 890
+  },
+  {
+   "shot": "S11",
+   "film_len_s": 8,
+   "length_s": 9,
+   "still": "vids/src/S11_lb169.jpg",
+   "source": "orig/weave_S11_1584x672.png",
+   "prompt": "Animate this exact image as one continuous high side shot. Keep the black letterbox bars at the top and bottom, and keep the framing, colours, lighting and every element unchanged. The small group of heroes on the left and the tall lantern-headed giant in a scaled cloak on the right stay in place for the whole shot; no one else appears. Between them, long black shadow fingers lie inside a gold band of sunlight; the longest shadow tip creeps very slowly to the right and touches the hem of the giant's cloak only in the final moment. Utter stillness: the violet flame in the giant's caged head and the small lantern on his staff glow brighter and dimmer together in a slow breathing rhythm; a faint violet arc of light flickers in front of the giant twice. Smoke on the right drifts slowly. Locked-off camera, no cuts, no zoom. No text, no speech. Sound: deep silence, faint fading wind, a slow low breathing drone, a thin high string tone slowly rising, one dry glass tick at the very end.",
+   "chars": 993
+  },
+  {
+   "shot": "S12",
+   "film_len_s": 4,
+   "length_s": 6,
+   "still": "vids/src/S12_lb169.jpg",
+   "source": "orig/gemini_S12.jpg",
+   "prompt": "Animate this exact image as one continuous high shot from behind the giant. Keep the black letterbox bars at the top and bottom, and keep the framing, colours, lighting and every element unchanged. In the foreground the back of the giant's scaled shoulders and his caged violet flame head stay in frame. Far ahead, exactly four tiny heroes stand at the ends of the violet-black shadow lines on the paving. A pulse of bright violet light races along those lines from the giant toward the heroes, and when it reaches them they flinch. The giant slowly raises his right arm out to the side. On the horizon, exactly three stone golems and the dark crowds stop moving and stand frozen. The camera pushes forward very slowly, no cuts. No text, no speech, no new figures. Sound: a low-to-high violet whoosh, a chain of tiny ticks along the paving, a held low choir note, a distant crowd roar cutting off from front to back.",
+   "chars": 916
+  },
+  {
+   "shot": "S13",
+   "film_len_s": 5,
+   "length_s": 6,
+   "still": "vids/src/S13_lb169.jpg",
+   "source": "orig/weave_S13_1584x672.png",
+   "prompt": "Animate this exact image as one continuous ground-level telephoto shot with shallow depth of field. Keep the black letterbox bars at the top and bottom, and keep the framing, colours, lighting and every element unchanged. Exactly four pure black silhouettes stand still for the whole shot, left to right: a box-helmed knight with a tall tower shield, the swordswoman holding her sword, a robed figure with a tall staff, and a small archer. The huge half-sunk sun between them sinks very slightly into the dark ridge. Heat shimmer ripples along the horizon; the sword blade glows a warmer gold; the hems of robes and capes stir gently; fine dust drifts low across the ground. The distant crowds and banners stay frozen. Locked-off camera, no cuts, no zoom. No text, no speech, no new figures. Sound: a very low heat-shimmer hum, a slow breathing drone, a faint trickle of dry sand, a thin glassy chord.",
+   "chars": 901
+  },
+  {
+   "shot": "S14",
+   "film_len_s": 6,
+   "length_s": 8,
+   "still": "vids/src/S14_lb169.jpg",
+   "source": "orig/gemini_S14.jpg (Ria fixed in Gemini)",
+   "prompt": "Animate this exact image as one continuous medium-wide side shot. Keep the black letterbox bars at the top and bottom, and keep the framing, colours, lighting and every element unchanged. Exactly four heroes stay in place for the whole shot: a small green-hooded archer on the left, the hooded swordswoman in cream holding her sword straight up, a hooded robed figure holding a large glass ring lens on a staff, and a kneeling armoured knight bracing a round bronze mirror shield. The golden beam from the shield passes through the lens and stays locked on the sword tip. Gold light fills the blade from the tip down to the hilt, then the whole sword blooms into pure brilliant white-gold with a soft glow and a spray of sparks. The lens and shield stay steady; cloaks stir slightly. Locked-off camera, no cuts, no zoom. No text, no speech, no new figures. Sound: a low resonant glass ring, a sizzling heat line, a rising glassy tone and wordless choir, then one clear bell-like glass chord.",
+   "chars": 991
+  },
+  {
+   "shot": "S15",
+   "film_len_s": 4,
+   "length_s": 6,
+   "still": "vids/src/S15_lb169.jpg",
+   "source": "orig/gemini_S15.jpg (Ria fixed in Gemini)",
+   "prompt": "Animate this exact image as one continuous low wide-angle shot. Keep the black letterbox bars at the top and bottom, and keep the framing, colours, lighting and every element unchanged. The hooded swordswoman in cream with a dark-red half-cape dashes to the right at blinding speed toward the tall lantern-headed giant at the fortress gate, leaving glowing golden footprints on the paving and pale golden afterimages that fade behind her. Within two seconds she reaches him and her white-gold sword meets his dark staff in a burst of gold and violet sparks, followed by a blinding white flash that fills the frame and a ring of dust blasting outward. Exactly one swordswoman and one giant; no one else appears. The camera pans slightly right to follow, no cuts, no zoom. No text, no speech. Sound: a tearing golden whoosh, rapid light footfalls, one enormous impact, then total silence.",
+   "chars": 886
+  },
+  {
+   "shot": "S16",
+   "film_len_s": 6,
+   "length_s": 7,
+   "still": "vids/src/S16_lb169.jpg",
+   "source": "orig/gemini_S16.jpg",
+   "prompt": "Animate this exact image as one continuous distant telephoto shot. Keep the black letterbox bars at the top and bottom, and keep the framing, colours, lighting and every element unchanged. One colossal dome-shaped cage fortress stands on the dark plain in deep twilight for the whole shot. The two bright golden cracks at its base race upward through the central spire and the ribs, branching and growing brighter as they climb into the pale-gold sunlit top, and reach the lantern cage at the very top; there a violet flame bursts up inside the lantern and thrashes wildly. Dust drifts at the base. The plain, the small posts and the low structure with two red lights on the right stay still. Locked-off camera, no cuts, no zoom. No text, no speech, no new structures. Sound: cold wide evening wind, a low cracking of stone, a rising bright tone, a roaring thrashing flame and a dissonant choir cry.",
+   "chars": 899
+  }
+ ]
+}
