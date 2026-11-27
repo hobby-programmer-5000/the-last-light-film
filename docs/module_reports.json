@@ -1,0 +1,759 @@
+[
+ {
+  "module": "world",
+  "status": "done",
+  "summary": "I took over the earlier world WIP (film/_wip_world.py), rebuilt its look, and copied it to film/world.py as version w2. The two files are byte-identical, so every other builder now renders with this world. One shared node group, WLD_SkyFn, drives the sky's camera colour, its lighting, and aerial perspective on the far ground and ridge. Because of that, the plain fades into the sky's own horizon colour with no seam. The sky has a sun disc keyed to the clock (0.265 deg, limb darkening, blackbody sun_T), a warm west glow and haze band, a Belt of Venus over a blue-grey earth-shadow band in the east, a violet zenith, and a thin pink cirrus band streaked north-south. WLD_FogBox uses the BIBLE density with VolumeScatter g=0.6. I added a sky-coloured emission to it so far views glow instead of going grey or black. The salt plain is a camera-centred mesh, 1 m grid near the camera up to 512 m far, cropped to the view. It has a pale crust, a polygon pressure-ridge network and hairline cracks faded by pixel size, moist patches, faint old drainage channels and scattered stones, all bump-only, with its shading normals flattened so the 400 m swell no longer reads as dunes. Other pieces: the canyon ring has strata, caves with violet glow and dark varnish at the rim; the mesa top is salt; Southspur's cliffs have buttresses, gullies, joint facets, strata and talus, and the plateau top has a cracked salt crust. The plaza is one flat polygon with hex paving drawn by the shader (per-stone tone, kerb, salt drifts, tiny bump bevel and tilt) and violet joint glow = 0.6*wc_fire_share*wc_pulse*gate level, broken up so it is not a uniform grid. The ridge card is at X=-12900 (crest 338 m at Y≈0, more shape further out, no shadows), with two lower foothill cards in front for depth. WLD_Sun, WLD_Wind, WLD_GustField and ctx.reg[\"look\"] are all in place. The debug mode (FILM_WORLD_DEBUG=1) adds the capsules and the gate-fire point light. Each shot builds in 2-4 s. build/review/world.jpg shows one reviewed still per shot for all 16 shots.",
+  "acceptance": [
+   {
+    "test": "film/world.py imports cleanly and builds every shot (world is in every shot's module list)",
+    "passed": true,
+    "evidence": "film/world.py is identical to film/_wip_world.py (checked with cmp). All 16 shots built and rendered with exit=0 through tools/blend.py; logs are build/logs/still_S01..S16_world_*.log."
+   },
+   {
+    "test": "At least one reviewed still per shot, and build/review/world.jpg shows them",
+    "passed": true,
+    "evidence": "build/review/world.jpg is a 4x4 sheet of world_S01_f00100, S02_f00160, S03_f00336, S04_f00460, S05_f00529, S06_f00760, S07_f00900, S08_f00975, S09_f01100, S10dbg_f01260, S11dbg_f01400, S12_f01530, S13_f01668, S14_f01800, S15_f01900, S16_f02040. I looked at every tile."
+   },
+   {
+    "test": "Acceptance stills S01 f100, S04 f460, S05 f529, S10 f1260 (debug), S11 f1400 (debug), S13 f1668, S16 f2040",
+    "passed": true,
+    "evidence": "All rendered with the final code at scale 40. S01: lavender-to-peach east sky over a hazed plain strip. S04: cracked salt crust on the Southspur top, a haze band, then the sky. S05: aerial salt plain with drainage channels. S13: half sun on the ridge crest. S16: earth-shadow band under the Belt of Venus, dark plain, Southspur silhouette."
+   },
+   {
+    "test": "S13 f1668: about half the sun disc hidden by the ridge",
+    "passed": true,
+    "evidence": "world_S13_f01668.png shows the lower half of the disc behind a dark ridge with lighter foothill layers below it. The crest at Y=0 is 338.6 m (logged), which gives v about 0.5 at m=1.059."
+   },
+   {
+    "test": "S10 f1260 (debug): gold band with four black fingers and a violet band east of the King",
+    "passed": true,
+    "evidence": "world_S10dbg_f01260.png: the gold band runs from the frame's west edge over the plain and the plaza to the 7.2 m capsule, the four party shadows are dark lines inside it, and a violet band runs east of the King to the canyon rim. Caveat: Ine's finger (Y=+3.2) starts about 0.1 m outside the band's 3.1 m half-width, so its first ~10 m read violet, not black."
+   },
+   {
+    "test": "S11 f1400 (debug): 1:1 sun-to-fire balance",
+    "passed": false,
+    "evidence": "Not met at the start power I was given (0.80*4*pi^2*189^2 ≈ 1.13 MW × gate level): the fire-only violet band reads near-black and the plaza looks gold-orange. At 9.45 times that power (FILM_WORLD_DEBUG_FIREK=9.45, ≈10.7 MW; still world_S11dbgk9_f01400.png) the gold band and the violet band carry equal weight, which matches 1/sin(6.07 deg) for the fire's elevation seen from the plaza midpoint. Details are in requests."
+   },
+   {
+    "test": "Shadow stepping or flicker over 3 consecutive frames (BIBLE §10 risk 1)",
+    "passed": true,
+    "evidence": "S10 f1259-1261 and S11 f1399-1401 were rendered and cropped into build/review/world_s10_3f.png and world_s11_3f.png. The long fingers stay straight and identical across frames, with no stepping and no self-shadow streaks from the plaza or plain. The only defect is sampling grain on the soft fingertips at 16 draft samples."
+   },
+   {
+    "test": "Sky lighting contribution ≤ 0.05 in plaza shots, sky still visible to the camera",
+    "passed": true,
+    "evidence": "A Light Path Is Camera Ray mix: camera rays see the full sky, other rays see WLD_SkyFn × LIGHT_SCALE, which is 0.05 for S09-S15 (0.08 S08, 0.1 S07, 0.2 S06, 0.3 S01-S05, 1.0 S16)."
+   },
+   {
+    "test": "Far shots S01 and S16 are neither black nor flat grey",
+    "passed": true,
+    "evidence": "S01: lavender-to-peach gradient with a lighter haze at the horizon (look fog #CAAEAC, mist 0.3, k 0.55). S16: violet-indigo zenith, pink Belt of Venus over a blue-grey earth-shadow band, dark maroon plain. Both have visible value and hue structure."
+   },
+   {
+    "test": "Build time per shot < 60 s",
+    "passed": true,
+    "evidence": "Logged 'built world in' times are 2.0-4.0 s for every shot. A draft still at scale 40 renders in 2-3 s after shader compile, and a whole run takes 8-30 s including Blender start-up and waiting for a GPU slot."
+   },
+   {
+    "test": "WLD_Sun keyed per frame from clock.sun_state, angle 0.53 deg, use_temperature on",
+    "passed": true,
+    "evidence": "_sun() keys rotation_euler[1], energy and temperature with clock.key_series every frame of the shot; angle is radians(clock.SUN_ANGLE_DEG); shadow max resolution is 0.01 m with jitter in S09-S15."
+   },
+   {
+    "test": "Wind fields for cloth bakes",
+    "passed": true,
+    "evidence": "WLD_Wind: a wind field along +X, strength 6 m/s × 25 per m/s (stored as custom properties mps and strength_per_mps), noise 0.6. WLD_GustField: at (215,0,10) along +X, max distance 260 m, strength keyed every frame as 1.5*pulse(f,'gate')*gate_fire_level*(1-188/260)*25."
+   }
+  ],
+  "stills": [
+   "build\\review\\world.jpg",
+   "build\\review\\world_s10_3f.png",
+   "build\\review\\world_s11_3f.png",
+   "build\\stills\\world_S01_f00100.png",
+   "build\\stills\\world_S04_f00460.png",
+   "build\\stills\\world_S05_f00529.png",
+   "build\\stills\\world_S10dbg_f01260.png",
+   "build\\stills\\world_S11dbg_f01400.png",
+   "build\\stills\\world_S11dbgk9_f01400.png",
+   "build\\stills\\world_S13_f01668.png",
+   "build\\stills\\world_S16_f02040.png",
+   "build\\stills\\world_S03_f00336.png",
+   "build\\stills\\world_S09_f01100.png",
+   "build\\stills\\world_S12_f01530.png"
+  ],
+  "deviations": [
+   "Haze: WLD_FogBox keeps the BIBLE density (0.0012 k exp(-z/90), one third at X > -10, VolumeScatter g=0.6) and adds a volume emission of density × 0.45 × the horizon sky colour. This stands in for skylight scattered into the haze, which world lighting at ≤0.05 cannot supply; without it far views turned grey or black.",
+   "The sun's light.volume_factor is lowered per act (I/II 0.3, III 0.15, IV 0.07, V 0.05; S02 0.08, S06 0.12, S13 0.03). At full strength, forward scattering with g=0.6 turns every view toward the sun white.",
+   "Aerial perspective in the salt, mesa and rock shaders beyond vol_end: transmittance exp(-0.0012 k g(h) (d - vol_end)), where g(h) is the mean density factor of the camera-to-ground path. It fades toward WLD_SkyFn in the view direction, so the horizon has no seam. render.py's mist is still applied on top.",
+   "Plain shading normals are pulled 75% toward +Z. clock.ground_z heights are unchanged, but the 0.85 m / 400 m swell read as dunes under a 2-7 deg sun.",
+   "Plaza is a single flat polygon at z=+4 mm with paving entirely in the shader. The ≤1 cm bevel is a 0.4 mm bump and per-stone tilt is a bump of about ±0.07 deg. There is no geometric bevel or displacement (BIBLE §10 risk 3 fallback). The old 25 cm side faces were removed because their sunlit edge read as a white line in the low shots.",
+   "Ridge: the WLD_Ridge crest stays at 338 m within |Y|<40 m and gains ±9 m (100 m scale) and ±34 m (500 m scale) undulation further out. Two extra emission-only foothill cards in front (X=-9300 and -6600) are capped at 0.8 of the main crest's elevation from the origin, so they never cover the sun. Cards mix 13/7/3% of the horizon haze into #2A2630 and add a warm rim under the crest near the sun.",
+   "Southspur cliff line is pushed outward by up to 5.5 m (buttresses, gullies, 5.5 m joint facets) with ≤1.4 m talus, and the ramp has ~70 deg rubble sides. Anything placed with clock.ground_z on the cliff band or beside the ramp may sit partly inside rock, but never floats in front of it.",
+   "Gust field: Blender wind fields have no linear falloff, so WLD_GustField is constant inside 260 m at the value 1-r/260 takes at the plaza midpoint (×0.277). Its strength is keyed every frame from pulse(f,'gate') × gate_fire_level.",
+   "Belt of Venus and an east earth-shadow band appear from act III on. In act I the east horizon is a light warm haze instead (the sun is still at 7 deg), which keeps S01 from being a flat band.",
+   "ctx.reg['look'] carries a per-shot fog colour (the horizon colour in the shot's view directions, sometimes darkened), mist_max (S01 0.3, S02 0.3, S06 0.35, S13 0.25, S16 0.5, others 0.6) and k. S01 uses k=0.55 to approximate the thinner haze at the castle's altitude, because render.py's mist uses depth only.",
+   "Cirrus streaks run north-south. Streaks along X converge on the sun in the westward shots and read as a ray-burst."
+  ],
+  "requests": [
+   "Castle builder / integrator (gate fire calibration): the BIBLE start power 0.80·4π²·189² ≈ 1.13 MW gives 0.80 only on a surface facing the fire. The plaza is horizontal and the fire sits at about 6 deg elevation from (27,0), so ground irradiance is about 0.106 of that. In my debug test, at ×1 the fire-only violet band is near-black; at ×9.45 (≈10.7 MW) the gold and violet bands balance 1:1 at S11 f1400 (build/stills/world_S11dbgk9_f01400.png). calib_light should measure horizontal ground patches.",
+   "Integrator (S03 camera): the line of sight from (-487,-650,40) to (90,-120,-10) passes through the Southspur ramp (at X=-147 the ramp is 26.7 m high while the line is at 10.5 m). The spur fills about 70% of the frame width and hides the canyon's west arc where the Faded spill. Raising the camera to about 120 m or moving it east of the spur would show the canyon.",
+   "Integrator / fx (S04 camera): the camera at (-150,-318,31.6) is 1.6 m above the Southspur plateau, 43 m from its north edge. That edge hides the plain from about 43 m to about 860 m, so the burnt path and beam spots on Y=0 (about 318 m away) are below the edge. Moving the camera to the north rim (Y about -278) or up to about 45 m would show them.",
+   "BIBLE §2.2 / characters (S10): Ine stands at Y=+3.2, just outside the 3.1 m half-width of the King's fire-shadow band at x≈0. Her finger is violet for its first ~10 m and only turns black further east. If four fully black fingers are wanted, move her to about Y=+2.6.",
+   "Integrator (optional): render.py's distance mist uses depth only, so tall far objects (the castle in S01/S16) get as much haze as the ground. A height-aware factor from the Position pass would let mist_max go up without flattening the castle. For now I compensate with look k and mist_max per shot.",
+   "All modules: a vertical face lit by the sun gets energy ≈ G/sin(e), about 20-25× the ground irradiance at e≈2 deg (for example the canyon's far wall in S09). The castle's west faces will be similarly hot, which is physically right but worth checking in exposure."
+  ],
+  "known_issues": [
+   "Haze and exposure -1 make the act I/II world-only frames (S01, S02, S06) soft and pastel. Their contrast has to come from the castle, armies and party in front.",
+   "S03: the Southspur now has gullies, facets and talus, but at 135 mm it still reads partly as a cut block with stripy beds, and the ramp embankment is smooth.",
+   "S09: a thin warm line on the horizon is the sunlit top 1.3 m of the canyon's west-facing far wall. It is darkened by rim varnish and the bridge, drum and King will partly cover it.",
+   "S15 (m≈0, no sun, no castle fire in the world-only render): the joint glow 0.6·fire_share·pulse with fire_share=1 shows as a violet hex net. It is broken up by noise but still graphic; the castle's fire light on the stones will reduce it.",
+   "At 16 draft samples the soft tips of the long party shadows are grainy. There is no stepping or flicker across consecutive frames.",
+   "S12: the far plain toward the sun glows orange through the haze, and there is some residual per-stone tone variation in the high-angle view of the plaza.",
+   "Logs show harmless depsgraph warnings 'Failed to add relation Animation -> Rigid Body' for WLD_GustField, because its field strength is keyed.",
+   "One full-mode still (`still --shot S01` without `--only`) overwrote the integrator's build artifact build/S01.blend. It is regenerated on the next full build."
+  ],
+  "external_assets": [
+   "None. No downloads; all geometry, textures and shaders are procedural code in film/world.py."
+  ],
+  "timings": "World build per shot 2.0-4.0 s; no expensive cache needed, so build/cache/world/ is unused. Draft stills at scale 40 (16 samples) render in 2-3 s after a 5-20 s first-render shader compile; one Blender run is 8-30 s including start-up and waiting for a GPU slot. About 44 Blender runs this session: tuning plus a final pass over all 16 shots, and 3-frame debug runs for S10 and S11.",
+  "review_sheet": "build\\review\\world.jpg"
+ },
+ {
+  "module": "castle",
+  "status": "done",
+  "summary": "film/castle.py, a copy of film/_wip_castle.py, builds the Velkra Lanternhold entirely in code with numpy meshes. It has the drum (r 180 at z 20, 8 deg batter, 12 m wall), 24 buttresses and 24 stepped ribs placed exactly on clock.rib_point. Each rib has a seam groove on its outer face and one on its inner face, and both taper from 14x10 to 5x4. It also has the bronze bands at 150/240/310, 7 hex needle towers, 4 sky bridges, the octagonal spire, the open hex lantern cage with a roof cap and finial to z 440, the hex west gate with 16 flame cards (alpha noise scrolling up at 3 m/s), and VK_Bridge. Scale anchors are 772 lit window slits with soot plumes above them, 60 hunched 2.1 m sentries on the band lips, 24 catenary chains (about 1450 links) and salt dust on upward faces. Shaders read the wc_* clock props. Violet seams light from the top down along the ribs and then down the buttress fronts, slits light behind the seam front, and S16 adds the BIBLE sunband term plus gold Voronoi-edge cracks below wc_crack_z. Under the real world module the castle reads as a stone lantern/onion cage. In S01 it is a pale hazy cage whose violet seams visibly descend (measured front z~200 at f100). In S08/S09/S15 it is a warm sunlit basalt drum with violet seams and a violet flame gate. In S16 it is a dark navy cage with a gold sunband cap and gold cracks climbing from the gate. Lights: VK_GateFire_Key is calibrated to P_cal = 12.5 MW (display-luminance ratio 1.001 vs the sun at m=2.6) and keyed per frame as P_cal*gate_fire_level*(0.85+0.3*pulse). VK_LanternFire_Key casts shadows only in S01/S16. There are 3 shadowless violet interior area lights and a shadowless near fill for the masonry around the gate. LOD plus a frustum plan per shot builds only what the camera sees. Shots that only need the castle's light (S10–S14) build just the lights and bridge (about 1.5k verts); near shots are about 160k verts.",
+  "acceptance": [
+   {
+    "test": "film/castle.py imports cleanly and builds every shot with 'castle' in mods (S01 S03 S07 S08 S09 S10 S11 S12 S13 S14 S15 S16)",
+    "passed": true,
+    "evidence": "All 12 shots were rendered with film/castle.py (no FILM_DEV); exit=0 for each. Logs: build/logs/still_S*_castle_S*.log. castle.py is byte-identical to _wip_castle.py."
+   },
+   {
+    "test": "S01 f40 / f100 / f140: lantern ignites, seams descend (front z~202 at f100), gate lights at f134",
+    "passed": true,
+    "evidence": "At f40 a lavender flame catches in the hex cage. At f100 the seams are lit top-down: a probe of the blue-red channel difference along the front ribs (az 172.5/187.5) flips at z~200 against clock.seam_z(100)=201.6. At f140 every rib seam is lit, the buttress seams run down the drum and the gate flame burns."
+   },
+   {
+    "test": "S03 f330 far still",
+    "passed": true,
+    "evidence": "build/stills/castle_S03_f00330.png: the lower drum at the top edge of the frame behind Southspur. Seams, slits and the gate glow read through the haze; LOD 1, 6.7k verts."
+   },
+   {
+    "test": "S08 f1040: slits, sentries, chains, salt dust readable",
+    "passed": false,
+    "evidence": "At f1040 (60% still) chains, needle slits, salt on the upper rib backs, the lantern cage and the sentries along the band lips are visible. The sentries are only 4-9 px (scale anchors at ~420 m). The drum slits are out of frame at f1040 because the camera has tilted up; they read at f965 (castle_S08_f00965.png). Upward faces cannot be seen from z 13 m, so salt only shows on the steep rib backs (soft mask 0.55-0.8)."
+   },
+   {
+    "test": "S09 f1080: gate flame being sucked in",
+    "passed": true,
+    "evidence": "castle_S09_f01080.png: the cards slide into the tunnel and shrink with gate_fire_level (~0.48 at local f23), the gate seam and the key light dim, and a low violet flame bed remains inside the arch. Full flame at f1062 for comparison."
+   },
+   {
+    "test": "S12 f1560",
+    "passed": true,
+    "evidence": "The castle is behind the camera, so only the lights and bridge are built. The gate fire lights the plaza and the bridge posts cast sun-only gold streaks (their fire shadows) at the bottom of the frame."
+   },
+   {
+    "test": "S16 f2041: sunband boundary z~259+-3 with the crack tip reaching it",
+    "passed": true,
+    "evidence": "Pixel probe of the rib faces beside the seam: dark shadow stone at z<=256 turns to gold sunband at z 259-262 on ribs az 172.5/187.5. Clock values: terminator_h(X=205)=260.8, crack_z=260. Bright gold crack lines reach z 258-260."
+   },
+   {
+    "test": "Calibration still: gate fire vs sun ground irradiance at plaza midpoint (27,0), m=2.6",
+    "passed": true,
+    "evidence": "castle_calib_f01321.png (VK_CALIB=1): flat white diffuse patches with display luminance (Rec.709 on sRGB-decoded pixels). Sun patch 0.2378 vs fire patch at albedo 1.0 and P=12.5 MW 0.2380, ratio 1.001. A 9-step albedo ladder interpolates P_cal = 12.49 MW. The first pass under the placeholder world gave 12.53 MW."
+   },
+   {
+    "test": "Performance: build < 90 s per shot, draft still at scale 40 well under a minute",
+    "passed": true,
+    "evidence": "Castle build takes 0.3-4.5 s per shot. A whole still run including world build and shader compile takes 10-23 s, and frames render in 0.5-3 s at 35-60%."
+   },
+   {
+    "test": "Shadow-casting lights within budget, every castle light has a visible source",
+    "passed": true,
+    "evidence": "The gate key always casts shadows. The lantern key casts shadows only in S01/S16. The interior area lights and the near fill have use_shadow=False. Each light sits at a visible flame: gate flame cards, lantern flame and core, and the interior seen through the rib gaps."
+   }
+  ],
+  "stills": [
+   "build\\review\\castle.jpg",
+   "build\\stills\\castle_S01_f00040.png",
+   "build\\stills\\castle_S01_f00100.png",
+   "build\\stills\\castle_S01_f00140.png",
+   "build\\stills\\castle_S03_f00330.png",
+   "build\\stills\\castle_S07_f00900.png",
+   "build\\stills\\castle_S08_f00965.png",
+   "build\\stills\\castle_S08_f01040.png",
+   "build\\stills\\castle_S09_f01062.png",
+   "build\\stills\\castle_S09_f01080.png",
+   "build\\stills\\castle_S10_f01260.png",
+   "build\\stills\\castle_S11_f01400.png",
+   "build\\stills\\castle_S12_f01560.png",
+   "build\\stills\\castle_S13_f01668.png",
+   "build\\stills\\castle_S14_f01800.png",
+   "build\\stills\\castle_S15_f01915.png",
+   "build\\stills\\castle_S15_f01921.png",
+   "build\\stills\\castle_S16_f02041.png",
+   "build\\stills\\castle_calib_f01321.png"
+  ],
+  "deviations": [
+   "P_cal = 12.5 MW instead of the BIBLE start value of 1.13 MW. The start value leaves out the 6.1 deg incidence on horizontal ground at (27,0) (x9.45) and the low luminance of the violet colour (0.203). The match uses display luminance through AgX, as the task asked for 'pixel values'. Matching scene-linear luminance instead would need about 52.6 MW, and the violet band would then look about 4x brighter than the gold one on screen.",
+   "The gate key's volume_factor is 0.025. At full scattering the world haze becomes a glowing violet dome that washes out the plaza in S09; a halo around the gate is kept.",
+   "The gate key uses light linking to exclude the drum, buttresses, gate frame, ribs and bands, which would blow out white at 5-50 m from a 12.5 MW point light. They still cast its shadows and are lit instead by an extra shadowless near fill, VK_GateFire_Near (100 kW, cutoff 140 m, same keyed envelope). The lantern key and the 3 interior lights are linked to castle objects only.",
+   "The lantern's volume core (r 4) is replaced by an emissive soft-edged ovoid (BIBLE section 10 fallback). At the film's camera distances (350 m and more) EEVEE's froxels smear it into a pale box, and beyond vol_end it writes a box into the mist depth pass.",
+   "Slits, sentries and chains are plain numpy meshes, not GN instances. Slit count is 772, not ~846: one per 8 m of arc in 6 rows, set into the buttress fronts where they cross a buttress, skipping the gate opening and the flared buttress heads.",
+   "Edge wear uses a per-face edge flag written by the procedural builder (VKData UV) instead of a GN Edge Angle capture.",
+   "The salt mask has a soft edge (normal.z 0.55-0.8) around the BIBLE's 0.7, so dust also shows on the steep upper rib backs, the only up-facing stone the low cameras ever see.",
+   "Emission gains for seams, slits, flames and the gate seam are set per shot. Far shots (S01 30x, S03 14x, S16 12x seams) are boosted to read through the comp mist; near shots stay at about 1x so AgX does not whiten the violet.",
+   "Additions not in the BIBLE: soot plume decals above the drum slits; an inner seam groove on each rib; a stepped rib section; a hex roof cap on the lantern cage replacing radial spokes, which read as a starburst from below; and the rib seam groove widened to 3.4 m at LOD 1.",
+   "After reaching the drum top at f133 the seams keep running down the buttress fronts at 98 m/s, so the drum seams are fully lit by about f150 ('down the drum').",
+   "Gate flame: still 16 cards, but split into 6 wide base cards and 10 narrow tongues. They use 4D-noise boil plus the 3 m/s scroll, and only the hottest core goes pale."
+  ],
+  "requests": [
+   "world / integrator (render.py): the S01 haze and comp mist push the castle to almost the eastern sky's value, so it reads as a pale ghost and the silhouette contrast is low (castle_S01_*). The castle's emissive gains are already raised to compensate. If a stronger silhouette is wanted, a cooler or darker mist tint, or a lower mist_max for S01, would help.",
+   "world: the gate fire key is 12.5 MW, colour #8A5CFF (linear 0.254, 0.107, 1.0), radius 1.2, volume_factor 0.025, display-luminance calibrated to 1.00 against the sun at (27,0), m=2.6. Use this value for the world's own calib_light check. Within about 80 m of the gate (X 135-215) it lights the mesa top 10-400x brighter than the plaza, which overexposes. The castle cannot light-link world objects, so a darker mesa material near the gate would be the fix.",
+   "integrator (shots/cameras): at S08 f1040 the camera looks up the cage from z ~13 m, so the drum slits are only in frame around f961-985 and upward-facing salt cannot be seen. The BIBLE's 'slits + sentries + chains + salt in one frame' cannot all hold at f1040.",
+   "integrator: S15 f1921 is the +4 EV flash frame, so the S15 review still was also taken at f1915.",
+   "fx: the bridge deck joints light in sequence behind clock.fire_stream_x in S09 (keyed StreamX), so FX_FireStream should follow the same function. For crow perches, the rib's outer face centre line is exactly clock.rib_point (r, z) at azimuths 7.5+15*i deg; the seam groove floor is 0.22 m below it."
+  ],
+  "known_issues": [
+   "S08 f1040: sentries are only 4-9 px tall at about 420 m. The drum slits are out of frame at that frame (they read at f965), and salt shows only on the steep rib backs.",
+   "The sun-facing drum reads as warm orange-tan stone. That is physically consistent with a 2300 K sun hitting vertical faces about 30x harder than the ground, but it is brighter than a 'dark basalt' impression.",
+   "The S09 'sucked in' beat reads as the flame shrinking and receding into the tunnel. The inward stream itself belongs to fx.",
+   "The bronze panel joint pattern shows on the thin lantern cage bars.",
+   "Upward-facing details (band tops, drum top) are never seen by any camera in the film.",
+   "Note: film/world.py was promoted mid-session (06:41). All final stills use the real world; the earlier tuning was done under the placeholder."
+  ],
+  "external_assets": [
+   "none: all geometry, materials and noise are procedural in film/castle.py; nothing downloaded"
+  ],
+  "timings": "Castle build per shot: 0.3 s for shots that only need the castle's light (S10-S14) up to 2-4.5 s for near LOD 0 shots (S08/S09/S15, ~161k verts); LOD 1 S01 ~1.7 s (70k verts), S03 0.8 s. Whole still runs including world build and the ~5-8 s shader compile: 10-23 s. Render per frame after compile: about 0.5-3 s at 35-60% draft with 16 samples; S16 at 50% ~10 s for the first frame. About 40 Blender runs in total, including debug and calibration.",
+  "review_sheet": "build\\review\\castle.jpg"
+ },
+ {
+  "module": "armies",
+  "status": "done",
+  "summary": "I built film/armies.py and promoted it; it is identical to film/_wip_armies.py and imports cleanly with or without bpy. It builds all 11 shots that use the armies module in 3-12 s per shot. A numpy model, cached as build/cache/armies/model_v13_{A,F}.npz, gives each agent a world-time path. The Sunward Compact has 7,200 soldiers (6 shield blocks, 3 pike blocks, 8 wing blocks, 2x200 cavalry), plus 40 standard bearers, 72 dish crew and 46 banners. The Faded are 6,800: 6,400 thralls and 400 hounds, split into a vanguard burned by the dish beams, 600 Southspur climbers, a corridor-mouth group, corridor walls and the main body. Each shot cuts this into three linear segments per agent, cached as build/cache/armies/<shot>_v13.npz. A Geometry Nodes group, ARM_CrowdAgent, works out position, pose, yaw, halt, dissolve, ash-card age and heap growth from Scene Time, and gets z from the clock.ground_z plain formula rebuilt in nodes (zero error against clock.ground_z on every ground-snapped agent; no raycasts). It picks posed meshes from a 6-collection pose bank by pixel size: under 470 tris near, about 60 mid, 4-tri cards far. It culls agents (and their shadow tips) outside the active camera's view. Animation speed is tied to ground speed, and each instance is held in place for the length of its pose, so a planted foot stays fixed (exact by construction; the leg solver adds about 4 mm). Allies wear cream tabards over mail with teal belts and steel helms with a teal crest, and carry convex bronze mirror shields (metallic 1, roughness 0.12) and spears or 4.5 m pikes; gonfalons show a bronze half-sun on a teal line, no rays, and lean +X. The Faded are charcoal and stooped with sparse violet Voronoi cracks; they dissolve from the bottom up over 12 frames with an ember edge, throw three ash cards for 24 frames, and leave a permanent grey ash heap at the same coordinates in every later shot. Five 30-boulder cairn golems climb the canyon rim in S03 and then walk or stand at Froude x3.16. G1 slams in S07: its violet chain heart sits exactly at (-27,0,12) when the beam hits at f896, its 24 rings ignite 0.1 s apart, the chains break at f955, and the boulders fall ballistically into a permanent rubble field. Looks: S02 shows rows of raised gold shields with long shadows; S06 shows a corridor of ash heaps between walls of clawing Faded; S12 and S13 show the halted armies as a band at the horizon under the half-sunk sun.",
+  "acceptance": [
+   {
+    "test": "film/armies.py imports and builds every shot that uses the armies module (S01 S02 S03 S04 S05 S06 S07 S08 S12 S13 S16)",
+    "passed": true,
+    "evidence": "All 11 shots built without errors (logs build/logs/still_S??_armies_*.log). Build time 3.0-11.9 s per shot; the first build of a new model version adds about 5 s for the model."
+   },
+   {
+    "test": "Log counts 7,200 allies / 6,800 Faded",
+    "passed": true,
+    "evidence": "Every build logs: '[armies] Sxx: allies 7,200 (+40 bearers +72 crew, 46 flags) / Faded 6,800 (6,400 thralls + 400 hounds) + 5 golems'."
+   },
+   {
+    "test": "S02 f200: shield wall raising shields overhead, back rows first, banners +X",
+    "passed": true,
+    "evidence": "build/stills/armies_S02_f00200.png shows the back rows' raised bronze shields catching the light, a spear forest, long east-pointing shadows and gonfalons. Raise times are 0.8 s + (19 - row) x 0.15 s, tilted 14 deg toward the sun. armies_S02_f00270.png shows the full roof of shields from the crane top."
+   },
+   {
+    "test": "S03 f340: the Faded spill over the west arc and five golem heads rise",
+    "passed": false,
+    "evidence": "The armies content is built and correct, but the S03 shot camera (-487,-650,40) looks into the Southspur's wall: armies_S03_f00340.png shows only the plateau, with crew dots on top. The same moment from a raised camera, armies_S03high_f00384.png (camera at z=95), shows all five golems hauling over the rim with violet hearts and the horde thinning west. This needs a camera fix (see requests)."
+   },
+   {
+    "test": "S04 f461: first ash heaps",
+    "passed": false,
+    "evidence": "Offline check: 0 heaps at f450, the first at f457 (2 s after the beam hit), 51 visible and 398 live ash cards at f461. But the S04 shot camera sits 1.6 m above the Southspur plateau, 43 m behind its north edge, so the plateau top hides the plain (the world and fx S04 stills show the same). armies_S04lip_f00461.png, taken from the north lip, shows the line of fresh heaps on the burnt path and the horde streaming past."
+   },
+   {
+    "test": "S05 f529: central contact at (-347,0)",
+    "passed": true,
+    "evidence": "Thralls from the corridor mouth reach x of about -346 at |y| < 7 at t_contact(y), which is f529 at Y=0, and the contact spreads at 6.2 m/s (clock.contact_m_at). armies_S05_f00529.png shows the horde meeting the shield blocks along the line, with golems throwing 60 m shadows."
+   },
+   {
+    "test": "S05 f625: cavalry wedge flank impact",
+    "passed": true,
+    "evidence": "Two 200-rider wedges follow clock.CAVALRY at 11 m/s and arrive at (-330,260) on f625; 36 Faded are killed by the overrun. A full-res crop of armies_S05final_f00625.png shows the cavalry column driving diagonally into the Faded flank at the line."
+   },
+   {
+    "test": "S05 at final resolution within about 7 GB VRAM; seconds per frame",
+    "passed": true,
+    "evidence": "--scale 100 --quality final, 1920x804, world + armies: 5.5 s for the first frame (includes shader compile), then 3.8 s and 3.6 s. Peak dedicated GPU memory for the Blender process was 1,814 MiB (Windows GPU Process Memory counter)."
+   },
+   {
+    "test": "S07 f900: golem slam with the beam on the heart; f955: chains break",
+    "passed": true,
+    "evidence": "armies_S07_f00900.png shows G1 mid-slam (fist lands at local f62) with the violet heart lit; the rings ignite from f896, the beam hit. armies_S07_f00955.png shows the break flare with glowing links, and armies_S07chk_f00960.png shows the boulders bursting apart with chain fragments. The root is solved so the heart is exactly at clock.GOLEM_HEART at f896."
+   },
+   {
+    "test": "S12 f1590: halted, far",
+    "passed": true,
+    "evidence": "The halt wave follows clock.halt_frame: the central Faded stop at f1585 and the flanks by about f1624; allies stop 0.5 s later and turn to the plaza within 0.9 s. armies_S12_f01590.png shows the burnt path with heaps leading to the halted band of armies at the horizon, the G1 rubble and standing golems."
+   },
+   {
+    "test": "S16 f2040: frozen armies, far",
+    "passed": true,
+    "evidence": "armies_S16_f02040.png: in the dark, both armies hold the halt pose facing the threshold as far cards with a faint violet shimmer on the Faded, and the golems stand as silhouettes. This is dim by design."
+   },
+   {
+    "test": "No living Faded on the burnt path after S04 (R4); heaps keep their coordinates",
+    "passed": true,
+    "evidence": "Offline check over S05-S16: from S06 on, no living Faded are in x -347..-7, |y| <= 12. During S05 only, up to 32 corridor-mouth thralls stand in the first 8 m (x < -339) to make the central contact, and all of them die before S06. Heap positions are fixed per agent, so they are the same in every shot."
+   },
+   {
+    "test": "One reviewed still per shot that uses armies, and build/review/armies.jpg",
+    "passed": true,
+    "evidence": "build/review/armies.jpg has 15 tiles: S01 f10, S02 f200, S03 f340 plus the raised view, S04 f461 plus the lip view, S05 f529 and f625, S06 f780, S07 f900 and f955, S08 f961, S12 f1590, S13 f1668, S16 f2040."
+   }
+  ],
+  "stills": [
+   "build\\review\\armies.jpg",
+   "build\\stills\\armies_S01_f00010.png",
+   "build\\stills\\armies_S02_f00200.png",
+   "build\\stills\\armies_S02_f00270.png",
+   "build\\stills\\armies_S03_f00340.png",
+   "build\\stills\\armies_S03high_f00384.png",
+   "build\\stills\\armies_S04_f00461.png",
+   "build\\stills\\armies_S04lip_f00461.png",
+   "build\\stills\\armies_S05_f00529.png",
+   "build\\stills\\armies_S05_f00625.png",
+   "build\\stills\\armies_S05final_f00529.png",
+   "build\\stills\\armies_S05final_f00625.png",
+   "build\\stills\\armies_S06_f00780.png",
+   "build\\stills\\armies_S07_f00900.png",
+   "build\\stills\\armies_S07_f00955.png",
+   "build\\stills\\armies_S07chk_f00960.png",
+   "build\\stills\\armies_S08_f00961.png",
+   "build\\stills\\armies_S12_f01590.png",
+   "build\\stills\\armies_S13_f01668.png",
+   "build\\stills\\armies_S16_f02040.png",
+   "build\\stills\\armies_dbgA_f00200.png",
+   "build\\stills\\armies_dbgF_f00625.png"
+  ],
+  "deviations": [
+   "G1 debris: instead of one mound (r=12, h=6) centred on (-27,0), the boulders settle into two rubble lobes about 5 m tall at (-25.5,22.5) and (-28.5,-23), r about 4.2 m on rubble bases. A centred mound would sit on the S08 camera and party path and block the S13 sun sightline. With the sun at 1.8-2.1 deg a 6 m mound casts a 165-190 m shadow, which would put the party and the gold band of S10-S12 in shade. The lobes' shadows fall at |y| 18-27, outside the S10 frame (Y +-21). clock.GOLEM_DEBRIS is unchanged (I can't edit clock.py).",
+   "LOD and culling run inside the GN on the Active Camera node by projected pixel size, so they follow the lens: near >= 24 px, mid 5.5-24 px, far 0.9-5.5 px. This equals the BIBLE's 150/600/2500 m at 35 mm. It is needed because S01 (135 mm at 3 km) and S16 (80 mm at 2 km) must still show the armies. Far cards are 2 crossed quads (4 tris).",
+   "Mid-LOD crowds cast shadows in S03-S05 (BIBLE: no shadows beyond 150 m). The 20-60 m shadows at a 3-5 deg sun carry the scale of the wide shots; S05 at final resolution still renders in 3.6-3.8 s per frame.",
+   "Pose bank sizes exceed the BIBLE: infantry 36 (march 12, raise 4, march with shield overhead 12, fight 6, halt 2), pike 15, cavalry 14, bearer 14, thrall 34, hound 14. The per-pose hold that stops feet sliding needs about one pose every 2 frames. The overhead march poses keep feet planted while the S02 shield wall marches with shields raised.",
+   "Ground height in the GN is the plain term of clock.ground_z rebuilt in nodes (exact match). Canyon-wall climbers and Southspur clingers use baked z instead of snapping. The Southspur ramp is not in the GN height, so Faded heading south-west walk through the ramp between about 380 s and 540 s of world time; no shot camera sees this.",
+   "To make the clock's central contact at (-347,0) on f529 happen, up to 32 'corridor mouth' thralls stand in the first 8 m of the burnt path (x -347..-339) during S05 only. The shield wall has a 51 m gap at Y=0 between the +-40.8 blocks, so the inner corner files of those blocks turn to fight them. All of these thralls fall before S06.",
+   "Added groups taken from the main-body counts (totals unchanged): 480 'corridor wall' thralls claw at both edges of the burnt path (|y| 13-24) for the S06 gauntlet. The 49 vanguard Faded grazed by the beam edge (12 < |y| <= 16) freeze half-dissolved as permanent statues instead of becoming heaps.",
+   "The 72 dish crew stand on the Southspur's rear lip and at its east and west ends, not between the dishes, so they stay out of the S04 view cone.",
+   "Golems are 30 rigid boulder objects keyed from an FK/IK rig: every frame for G1 in S07, every 2-3 frames for distant golems. There is no 14-bone armature. Froude x3.16 is applied to the walk cycle (0.35 Hz, 8 m stride, 2.8 m/s) and to turns.",
+   "The mirror shields and helms get an emission term equal to the sky or sunlit salt along the reflected ray (act haze colour to zenith colour, tinted by the metal). The world keeps indirect light at 0.05 or below, so these metals would otherwise reflect black. The light source is visible in frame, but it is an emission term."
+  ],
+  "requests": [
+   "Integrator (shots.py, S03): CAM_S03 at (-487,-650,40) looks straight into the Southspur's west wall, so the canyon rim, the pour and the five golem heads are hidden behind it. Raising the camera to about z=95 with the same target works (see armies_S03high_f00384.png), or move it clear of the spur.",
+   "Integrator (shots.py, S04): CAM_S04 at (-150,-318,31.6) is 1.6 m above the plateau and 43 m behind its north edge. The plateau top hides the plain within about 860 m, so the beam sweep, heaps and husks can't be seen (the fx and world S04 stills show the same). The north lip, e.g. (-150,-274,32.2) looking at (-177,0,0), works (see armies_S04lip_f00461.png). Dish crew are kept off that lip.",
+   "Integrator/clock: decide on the G1 debris. I use two lobes at (-25.5,22.5) and (-28.5,-23), 5 m tall. Any debris taller than about 0.7 m within |y| < 21 west of the plaza casts a shadow across the S10/S11 key image at the 2 deg sun. Consider updating clock.GOLEM_DEBRIS (and BIBLE 2.2) to match.",
+   "fx: G1's fist lands at S07 local f62 (global 903) at about (-32.7,-8.2) if you want impact dust. The chains break at global 955 with a heart flare, and the boulders scatter 20+ m to the two lobes between f955 and about f1003.",
+   "fx: the burnt-path decal is what makes the corridor read in the S05 wide view. My crowds leave it empty, lined by the corridor walls, with grey ash heaps along it.",
+   "Integrator (S01): the camera tilts up, so the allied blocks leave the bottom edge at about local f60. Before that they show as cream bars with banner pips at full resolution, 80% fogged at 3 km. If they should stay visible longer, the tilt or the mist_max for S01 needs a look."
+  ],
+  "known_issues": [
+   "G1 reads warm orange rather than dark in S07. A vertical face toward the 3.5 deg sun gets about 16x the ground's irradiance, so even a 1-3% albedo is as bright as the salt. This is physically consistent, but a darker, more menacing read would need smoke or shade from fx.",
+   "In the S05 wide view the horde reads sparse toward its rear: 6,800 agents spread over +-600 m, many still arriving at that time. The front band is dense.",
+   "In S16 the armies are barely visible (dark scene, far cards); the golems read as silhouettes.",
+   "Ash heaps read dark when backlit (S06, S13) and pale when front-lit (S08).",
+   "The S08 shot camera never sees the debris lobes (they sit outside its forward view); only ash heaps are visible at the start of the shot.",
+   "Near-LOD thralls are low-poly (358 tris) with a faceted torso. They read well as a mass in S06 but are crude in a close-up.",
+   "Allies take no casualties; only Faded deaths and heaps are modelled.",
+   "S05, S06 and S16 were last rendered at cache v12. The only change in v13 is the debris-lobe position, and S07 was re-verified at v13."
+  ],
+  "external_assets": [
+   "None. All meshes, rigs, materials and crowd data are procedural code in film/armies.py; nothing was downloaded."
+  ],
+  "review_sheet": "build\\review\\armies.jpg",
+  "timings": "Build per shot with caches: 3.0-7.5 s (pose bank 0.5-1.2 s; golems 0.4-2.7 s); the first build of a new model version adds about 4-6 s. Draft stills at --scale 40, including Blender start-up and the world module: 15-32 s wall time per run; render 1-10 s per frame. S05 at --scale 100 --quality final (1920x804, 32 samples, world + armies): 5.5 s for the first frame (includes shader compile), then 3.8 s and 3.6 s per frame; peak dedicated GPU memory 1,814 MiB. About 38 Blender runs in total."
+ },
+ {
+  "module": "characters",
+  "status": "done",
+  "summary": "film/characters.py is promoted (identical to film/_wip_characters.py). It builds all 11 party shots (S02, S06–S15) and works in full-module builds next to world, castle, armies, demonking and fx. The four heroes are MPFB 2.0.18 CC0 base humans cached in build/cache/characters/<key>_base_c1.blend. Bodies are hidden under rigid, bone-parented armour using Mask modifiers, and faces are always covered (Ria's cream cowl, Gorvan's bronze box great-helm with a sight slit, Siel's saffron cowl with veil and fan collar, Ine's moss hood with a hood tail). Props are keyed in world space and the hands are solved onto their grips with my own Python FK and two-bone IK. Because of that, the anchors measured from the evaluated scene are exact: S14 tip, lens and shield all 0.00 cm with 0.000° normal error, the S14 sun path is clear, S07 shield 0.00 cm / 0.000°, and the S15 blade-to-clash distance is 0.00 cm. Choreography includes: a planted-foot gait for the S06 run (6 m/s, 2.6 Hz Froude-scaled), the S08 walk (1.1 Hz), the S10 advance (1 m/s) and the S09 shuffle; breathing in the stills; Siel raising the ring lens in S11; the S12 flinch with Ria's cape flickering grey at f1525–1537; Ine's running back-shot in S06 and her S15 release at f0; Ria's S02 back-draw lifted to the sun, her S14 tiptoe raise to the tip point T, and her S15 dash and leaping strike. Dawnedge is matte #8D8F94 when empty, fills tip to hilt from wc_charge (#F2B35B→#FFD27A), and turns #FFF3D6 only from f1817. Cape, veil and hood tail are low-res cloth baked per shot with WLD_Wind/WLD_GustField into PC2 files and replayed with Mesh Cache. The 40 px black-silhouette check passes: arched slab (Gorvan), cowled runner with blade and cape (Ria), long line under a big circle (Siel), small archer with bow (Ine). The integrated frames work: S13's half-sunk sun sits between the shield and the glowing blade, S14's fx relay runs shield → lens centre → blade tip, and S10 shows four black fingers in the gold band.",
+  "acceptance": [
+   {
+    "test": "film/characters.py imports cleanly and builds every shot whose mods include 'characters'",
+    "passed": true,
+    "evidence": "Stable-path full builds (no FILM_DEV) exited 0 for S02, S06, S07, S08, S09, S10, S11, S12, S13, S14, S15. Party build times: 3.1 s with caches (S11), up to 26.8 s with a fresh cloth bake (S10), all under 90 s."
+   },
+   {
+    "test": "S02 f230 shows the party (Ria drawing the grey blade and lifting it to the sun)",
+    "passed": false,
+    "evidence": "The f230 still was rendered and reviewed, but the shared S02 crane (shots.py keys) has already risen to about 30 m, so the party is below the frame from about f180. f165 and f175 show all four as silhouettes in front of the shield-raising army, with Ria's grey blade raised toward the sun (wc_charge about 0.003). The camera path is not mine to change, so this is reported in requests."
+   },
+   {
+    "test": "S06 f780 run with no armour interpenetration",
+    "passed": true,
+    "evidence": "Checked visually at scale 50 (characters only) and scale 40 (full build): no plate, pauldron, shield or sword intersections. Gorvan's shield is slung on his back, Ria's blade trails, Siel carries the staff like a standard, and Ine has just loosed her flare (release f57, matching fx). IK shortfalls at this frame: Siel's hands 4–7 cm and Ine's legs up to 8 cm at the stride extreme (motion-blurred)."
+   },
+   {
+    "test": "S07 f900 Gorvan's shield at clock.S07_SHIELD with normal clock.S07_SHIELD_NORMAL",
+    "passed": true,
+    "evidence": "Measured from the evaluated scene: centre error 0.00 cm, normal error 0.000°. The body stands 0.64 m behind the shield to the south-east, so it does not block. In the full build the fx beam starts at the shield and hits the golem heart."
+   },
+   {
+    "test": "S10 f1260 four black fingers",
+    "passed": true,
+    "evidence": "In the full build, four distinct party shadows lie inside the King's gold band and stop short of the King. Siel's ring and staff cast no shadow in S09–S13."
+   },
+   {
+    "test": "S11 f1400 stillness, Siel raising the lens",
+    "passed": true,
+    "evidence": "Full-build still: the party is small at the left edge with the ring raised high and the four shadows reaching toward the King. No IK shortfall at f1400."
+   },
+   {
+    "test": "S13 f1668 half-sunk sun between Gorvan's shield (Y≈-1.9) and Ria's blade (Y≈-0.6)",
+    "passed": true,
+    "evidence": "Shield edge at y=-1.9 and blade at about y=-0.5. The sun disc hangs between them at chest height and the charged blade glows gold (wc_charge 0.72). Ine stands at (-3, 2.4) per the BIBLE. Caveat: the demonking module's DK_HeadFire lights the party fronts violet in the full build, so they are not the pure silhouettes the BIBLE wants (see requests)."
+   },
+   {
+    "test": "S14 f1840 Ria's tip and Siel's lens centre each within 3 cm of their anchors; Gorvan's shield planted at the shield point",
+    "passed": true,
+    "evidence": "Measured from the evaluated scene: tip error 0.00 cm, lens centre error 0.00 cm (normal (-0.597, 0.398, 0.697)), shield point error 0.00 cm, shield normal error 0.000°, shield bottom z -0.050. Sun path (y -3.0±0.6, x<2) is clear. No IK shortfall for any of the four at f1840. In the full build the fx relay goes from the shield to the lens to the white-gold tip."
+   },
+   {
+    "test": "S15 f1915 and f1921 dash and clash",
+    "passed": true,
+    "evidence": "f1921: blade-to-S15_CLASH distance 0.00 cm, 0.70 m along the blade, with both hands on the grip and no IK shortfall. f1915 shows the dash next to fx's afterimages, and f1921 shows the flash."
+   },
+   {
+    "test": "40 px silhouette strip of the four",
+    "passed": true,
+    "evidence": "build/review/characters_silhouette40.png (and _x5 preview), from a render with every party material set black (PTY_SILHOUETTE=1). With Ria at 40 px: Gorvan is a 59 px arched slab, Ria a 41 px cowled runner with blade and cape, Siel a 111 px robe under a staff and big disc, Ine a 34 px figure with a bow. All four are distinct."
+   },
+   {
+    "test": "Reviewed stills for the remaining party shots (S08, S09, S12)",
+    "passed": true,
+    "evidence": "S08 f968 shows the walk into the plaza (by f1000 the crane has tilted past the party). S09 f1120 shows the party's backs against the gate. S12 f1540 shows the reverse high angle with the long shadows."
+   },
+   {
+    "test": "Performance: draft still at --scale 40 well under a minute; cached build under 90 s",
+    "passed": true,
+    "evidence": "Render 0.7–3.3 s per frame. The party build is 3.1 s with caches; the first bake per shot or animation change takes 7–22 s."
+   }
+  ],
+  "stills": [
+   "build\\review\\characters.jpg",
+   "build\\review\\characters_silhouette40.png",
+   "build\\review\\characters_silhouette40_x5.png",
+   "build\\stills\\characters_S02_f00165.png",
+   "build\\stills\\characters_S02_f00175.png",
+   "build\\stills\\characters_S02_f00230.png",
+   "build\\stills\\characters_S06_f00780.png",
+   "build\\stills\\characters_S07_f00900.png",
+   "build\\stills\\characters_S08_f00968.png",
+   "build\\stills\\characters_S09_f01120.png",
+   "build\\stills\\characters_S10_f01260.png",
+   "build\\stills\\characters_S11_f01400.png",
+   "build\\stills\\characters_S12_f01540.png",
+   "build\\stills\\characters_S13_f01668.png",
+   "build\\stills\\characters_S14_f01840.png",
+   "build\\stills\\characters_S15_f01915.png",
+   "build\\stills\\characters_S15_f01921.png",
+   "build\\stills\\characters_turn_f01330.png",
+   "build\\stills\\characters_silhouette_f00745.png"
+  ],
+  "deviations": [
+   "Rigify is not used. The MPFB 'default' rig is driven by my own Python FK and two-bone IK (the accepted fallback), with one LINEAR quaternion key per frame instead of Bezier-linked pose dicts.",
+   "S14: Ria stands at (-0.04, -1.36) and rises 6.5 cm onto her toes, instead of the clock position (0, 0). With a 1.3 m sword the grip must be at least 1.91 m high for the tip to reach T (3.01 m), and her wrist reaches only about 1.87 m. Gorvan stands 0.55 m east of the shield point, behind the shield. Siel stands at about (1.42, -0.29), beside the staff's hand segment.",
+   "S07: Gorvan's body is 0.64 m behind the shield along its normal (south-east of S07_GOR_POS), so the shield centre sits exactly at S07_SHIELD. The whole party faces the golem instead of +X.",
+   "S15: Ria lunges +0.24 m in x and +0.35 m in y and leaps 0.75 m between f42 and f48, so both hands hold the blade at the clash point. clock.ria_dash_x is used unchanged up to f46.",
+   "S13: Ine stands at (-3, 2.4) from the BIBLE shot table; clock.party_xy gives (-3, 3.2).",
+   "Ring lens: fresnel glass (Transparent + Glossy) instead of ray-traced refraction (the BIBLE §10 fallback); it looks the same with or without ray tracing.",
+   "Siel's staff, ring and lens cast no shadow in S09–S13. The 4.8 m ring would otherwise throw a 120–160 m shadow past the King and break the four-black-fingers key image.",
+   "Light fabrics have reduced albedo with their hues kept: cream ×0.20–0.26, red cape ×0.22, saffron ×0.13, veil ×0.22. Sun-facing vertical surfaces receive G/sin(e) ≈ 24, about 30× the ground, and clipped to white under AgX at the act exposure.",
+   "Ria's scabbard is slung diagonally across her back, not at the hip. At the hip a 1.05 m scabbard reached the ground and read as a spear. The S02 draw is pull-then-rotate over the right shoulder, because a 1 m blade cannot be pulled straight out at arm's length.",
+   "Gorvan's tower shield is slung on his back while running and walking (S06, S08), carried in S10, and planted in front of him in the plaza shots. In S08 and S10 Siel carries the ring edge-on, so it does not block the rear camera.",
+   "S06: Ine's flare is a running twisted back-shot aimed at fx's burst point (-262.9, 1.5, 3.6), released at f57 to match fx's arrow timing (the burst is f60).",
+   "The King's colour-drain aura (BIBLE 6.2) is computed in each party shader from Object Info distance to KING_ROOT, not with drivers.",
+   "Cloth collides with ellipsoid body proxies parented to bones. S15 uses a higher cloth quality so the 50 m/s dash stays stable.",
+   "About 40 Blender runs were used instead of about 30."
+  ],
+  "requests": [
+   "Integrator (exposure / sun): vertical surfaces facing the sun get about 30× the ground illuminance (G/sin e). Even with dimmed albedo, the party's lit sides stay very bright at exposure 0 in S09, S11 and S14, and in S02/S06–S08. Consider about -1.5 EV in shots where lit characters fill the frame (S09, S14), or a softer sun calibration.",
+   "demonking: in the full builds of S13, S12 and S14, DK_HeadFire lights the party fronts violet. BIBLE S13 says the party stands in the King's fire shadow and reads as full silhouettes. Suggest light-linking the PARTY collection out of DK_HeadFire, at least in S13.",
+   "clock: please consider adding my local position overrides to party_xy so fx footprints, afterimages and debug proxies match: S13 Ine (-3, 2.4); S14 Ria (-0.04, -1.36), Gorvan 0.55 m behind the shield point along -normal, Siel at about (1.42, -0.29) (characters.s14_staff()); S07 Gorvan 0.64 m behind S07_SHIELD; S15 Ria +0.24 m in x and +0.35 m in y at f42–48. fx's S15 afterimages currently assume y = 0.",
+   "Integrator (cameras): the S02 crane leaves the party below the frame from about f180, so the f230 acceptance frame shows no party. If Ria lifting the blade should read longer, slow or hold the crane until about f200. S08 likewise shows the party only in its first ~25 frames.",
+   "Design note: Gorvan (1.98 m) and his 2.4 m shield cast longer shadows than Ria (1.72 m). In S10–S12 Gorvan's shadow can touch the King's cloak flank before Ria's scripted contact. This comes from the BIBLE's geometry; I have not changed it."
+  ],
+  "known_issues": [
+   "Small IK reach gaps remain away from the anchors: S02 Gorvan's right hand is about 7 cm off the lower handle mid-raise (f175); S06 Siel's hands are 4–7 cm short and Ine's legs up to 8 cm at stride extremes; S08 legs about 4 cm short. All are distant or motion-blurred.",
+   "In frontal plaza views Gorvan stands wholly behind his 2.4 m planted shield, so his silhouette is the shield itself (a distinct square shape, but his body does not read).",
+   "The S15 dash uses a static lunge pose at 50 m/s, so the feet slide. This is covered by motion blur and fx's afterimages.",
+   "In S02 the rotate-out back-draw passes the blade through the scabbard mouth for a few frames; the figures are about 45 px tall at that distance.",
+   "Ria's back scabbard shows as a long diagonal line in the S15 leap.",
+   "Lit fabrics are still bright in S09 because of the low-sun calibration (see requests). Only the hues were kept.",
+   "Cloth bakes are cached by wind signature plus an animation hash, so any change to the world wind re-bakes that shot on its next build (7–22 s). Stale PC2 files have been pruned.",
+   "PTY_SILHOUETTE=1 is a test-only environment switch that paints the party black for the 40 px check; normal builds ignore it."
+  ],
+  "external_assets": [
+   "MPFB 2.0.18 Blender extension (code GPL-3.0), used only as a generator at build time. Its MakeHuman base mesh and 'default' rig output are CC0, and the generated humans are cached in build/cache/characters. No MPFB code is copied into the project.",
+   "Nothing downloaded. All armour, props, cloth and materials are procedural code in film/characters.py.",
+   "The silhouette-strip script uses PIL from the system Python. It lives in the session scratchpad, not in the project."
+  ],
+  "review_sheet": "build\\review\\characters.jpg",
+  "timings": "Characters build per shot: dress 1.3–3.8 s, animation 0.5–2.4 s (keys from 32 frames of pre-roll to the shot's end), cloth bake 7–22 s the first time per shot or animation change and 0 s from cache. Totals: 3.1 s cached (S11) up to 26.8 s with a bake (S10). MPFB base generation took about 2–3 s per character, once. Draft render at scale 40–50: 0.7–3.3 s per frame. A full-module still process (all six modules plus compile) took 20–80 s."
+ },
+ {
+  "module": "demonking",
+  "status": "done",
+  "summary": "film/demonking.py (identical to film/_wip_demonking.py) builds Seluan for S09 to S15. All objects are in collection KING with the DK_ prefix. The King is a 7.2 m figure: a lantern head in a hexagonal iron cage with a white-violet flame (6 cards plus a 0.8 m volume core, and DK_HeadFire breathing with pulse 'head'), a high collar of 6 iron ribs shaped like the castle rib (open at the front, 4.6 m wide, closing onto an arc behind the head, with bronze bands), long gaunt Skin-modifier arms with rigid 0.6 m claws, and a pleated under-robe whose front hem sits on X=54.0. The cloak is a 40x60 cloth hanging from a 4 m shoulder ring and trailing to X=64.5 (9 m hem). It is baked per shot to PC2 with the world's WLD_Wind and WLD_GustField, and 3,200 slate scales are instanced on the baked cloth by GN. The scales are shaded darker at the covered root and lighter at the exposed tip, have violet ember rims, and carry a tilt ripple that runs down at 2 m/s. The staff is twisted, with an iron bracket whose chain ring sits at STAFF_HEAD, and carries a 24-link chain and a censer that swings by clock.censer_angle; it is cut at f1895, falls 3.4 m and tips over at f1915. DK_Ward is an arched lattice pane of violet light at r 6 m, lit while ward_on; it flares and breaks up after the cut. Motions: 1% chest breathing at 0.2 Hz, an 8 degree head tilt in S11, the right hand and staff raised over S12 local f24-60, and in S15 the staff lowered to pass exactly through S15_CLASH at f1921. S09 condenses bottom-up with king_presence through a GN reveal height that has a glowing front, and nothing is visible before local f96. In the frames the King reads as a dark scaled mantle under a glowing lantern head, the gold fire-shadow band runs from his feet to the party (S10, S11), and his violet-lit scaled back is in the foreground of S12.",
+  "acceptance": [
+   {
+    "test": "demonking.py imports cleanly and builds every shot with 'demonking' in mods",
+    "passed": true,
+    "evidence": "Final runs used film/demonking.py with no FILM_DEV override. Logs show '[demonking] S09..S15 built in' 2.1-3.2 s with caches and 12-21 s when the cloth bakes."
+   },
+   {
+    "test": "S09 f1120 / f1160 / f1190 condensation",
+    "passed": true,
+    "evidence": "f1120 (local 63): nothing of the King is visible. f1160: the hem and train have condensed, with a white-violet front at the cut. f1190: complete King with head flame; the gate relights behind him and the gold fire-shadow band runs toward the camera."
+   },
+   {
+    "test": "S10 f1260 top-down cloak and shadow shape",
+    "passed": true,
+    "evidence": "Dark scaled cloak fans toward +X with the glowing head cage at its west tip. The gold band from the King to the party crosses the hex plaza."
+   },
+   {
+    "test": "S11 f1400",
+    "passed": true,
+    "evidence": "King at the right edge with the gold band running left across the plaza. The full-resolution crop shows the cage, flame, arm on the staff, hanging claw hand at mid-thigh, robe, and scaled train behind."
+   },
+   {
+    "test": "S12 f1560 hand raised (>= 36 f)",
+    "passed": true,
+    "evidence": "RAISE = global 1537-1573 (36 f). Staff and censer are raised in the still; the back shows violet-lit slate scales."
+   },
+   {
+    "test": "S13 f1668",
+    "passed": true,
+    "evidence": "The King is behind the camera by the shot design. The foreground is in his fire shadow (sun only), and the band ends at about X=-35."
+   },
+   {
+    "test": "S14 still (shot uses demonking)",
+    "passed": true,
+    "evidence": "demonking_S14_f01800: the King is off-frame as designed. He is built for shadow and light."
+   },
+   {
+    "test": "S15 f1910 / f1921 censer cut, fall, ward collapse, staff block",
+    "passed": true,
+    "evidence": "Log: chain link 10 at (51.015, 2.183, 5.974) at f1895; censer lands f1915; 'staff axis distance to S15_CLASH at f1921: 0.0 cm'. Stills show the censer falling at 1910 and the staff lowered diagonally at 1921 (under the integrator's white flash)."
+   },
+   {
+    "test": "Censer period 3.475 s, 12 deg",
+    "passed": true,
+    "evidence": "Uses clock.censer_angle / CENSER_PERIOD (2*pi*sqrt(3/9.81) = 3.475 s)."
+   },
+   {
+    "test": "Every motion >= 1.5 s",
+    "passed": true,
+    "evidence": "Head tilt 60 f, hand raise 36 f, block 36 f (1885-1921), breathing at 0.2 Hz."
+   },
+   {
+    "test": "Cloak front hem / contact reference X=54.0",
+    "passed": true,
+    "evidence": "Log: 'robe hem front X: min 54.001 max 54.087 (Y -1.5..1.5)'."
+   },
+   {
+    "test": "Cloth baked per shot with world fields",
+    "passed": true,
+    "evidence": "Log: 'cloth uses world fields [WLD_Wind, WLD_GustField]'. One PC2 per shot in build/cache/demonking/cloth/S09..S15, cape_c8_*.pc2. The key includes the version, a rest-shape hash and the field signature."
+   },
+   {
+    "test": "S11 f1400-1402 s/frame at --scale 100 --quality final",
+    "passed": true,
+    "evidence": "9.9 s for the first frame (includes shader compile), then 5.0 and 5.0 s/frame. Scene: world + demonking + test stand-in gate light, with another Blender process sharing the GPU."
+   },
+   {
+    "test": "Review sheet build/review/demonking.jpg",
+    "passed": true,
+    "evidence": "Contact sheet of all 10 acceptance stills plus a front-3/4 close-up (ward on) and a full-resolution S11 crop."
+   }
+  ],
+  "stills": [
+   "build\\stills\\demonking_S09_f01120.png",
+   "build\\stills\\demonking_S09_f01160.png",
+   "build\\stills\\demonking_S09_f01190.png",
+   "build\\stills\\demonking_S10_f01260.png",
+   "build\\stills\\demonking_S11_f01400.png",
+   "build\\stills\\demonking_S12_f01525.png",
+   "build\\stills\\demonking_S12_f01560.png",
+   "build\\stills\\demonking_S12full_f01560.png",
+   "build\\stills\\demonking_S13_f01668.png",
+   "build\\stills\\demonking_S14_f01800.png",
+   "build\\stills\\demonking_S15_f01910.png",
+   "build\\stills\\demonking_S15_f01921.png",
+   "build\\stills\\demonking_dbgC_f01339.png",
+   "build\\stills\\demonking_perf_f01400.png",
+   "build\\stills\\demonking_S11full_crop_f01400.png"
+  ],
+  "deviations": [
+   "Review stills include a test-only stand-in for the castle's gate key, DK_DbgGateFire: 1.25e7 W, #8A5CFF, at GATE_FIRE, keyed like castle P_CAL. It is added only when env DK_DEBUG_GATE=1 and castle is not in the build, and is never present in film builds. The white glow ball behind the King in the S09/S15 stills is this stand-in scattering in the world fog.",
+   "Albedos are darker than the BIBLE hex values: scales about #0E0D12-#1A1820 with root/tip shading instead of #2C2A33; robe and cloth near black. The low sun and the calibrated gate key give vertical surfaces about 25x the ground irradiance, and at the BIBLE values the King rendered as bright as the salt plaza. The apparent colours in frame land near the palette.",
+   "Cloak: each meridian is 10.5-12.4 m long, not 14 m. The train runs 6.8 m behind the point where the back of the cloak meets the ground (X 57.7 to 64.5); the hem is 9 m wide at the train end and about 5.5 m at the feet. The cloth is held by pin-goal weights (0.16-1.0) with no body collision, so motion is subtle: mean 0.1-0.2 cm/frame, max about 2.7 cm/frame.",
+   "3,200 scales of 0.35 x 0.5 m on about 90 m2 of cloak overlap about 5x, so the visible part of each is its lower tip. They are placed by rest UV and sampled on the baked cloth surface with Sample UV Surface, using a fixed seed.",
+   "DK_Body is a Skin + Subsurf skeleton driven by hook empties (DK_Rig_*) keyed as per-frame delta transforms, not a 22-bone Create Armature rig.",
+   "Staff: the twisted shaft plus needle finial is 8.8 m. A 1.8 m iron bracket arm carries the chain ring exactly at clock.STAFF_HEAD (51, 2, 7); that ring is the staff head.",
+   "DK_Ward is an arched lattice pane: r 6 m at the ground, leaning in to 5.3 m at 4.8 m so it clears the censer swing. It carries three bright arcs and hex-motif lattice lines, rather than bare arcs.",
+   "Colour-drain aura: constant saturation 0.6 on the King's own base colours. Every King surface is within 8 m of DK_Root, so no distance driver is used.",
+   "S12 'right hand raise' raises the right hand together with the staff it holds; the censer swings from the raised bracket.",
+   "S15 block: 36 frames (1885-1921) with a t^2.4 ease, so the chain is still in place when the arrow arrives at f1895. Because of the swing (8.4 deg at f1895), the cut link is 0.18 m from S15_ARROW['hit'].",
+   "Collar (DK_Mantle): the 6 ribs sit at -100/-60/-20/20/60/100 deg from the back, so the collar is open toward the party and the lantern face shows. Ribs rise from a 4 m shoulder ring, bulge to 4.6 m and close onto an arc behind the head, following clock.RIB_BEZIER's proportions."
+  ],
+  "requests": [
+   "world.py: WLD_GustField uses shape POINT with positive strength at the gate (215, 0, 10). A point wind blows away from its origin, so on the plaza it pushes -X (toward the party), opposite to BIBLE 2.4 (+X, 'the cloaks flinch toward the gate'). Its strength (<= ~10, about 0.4 m/s) is also tiny next to WLD_Wind's 150, so the S11 cloak twitch cannot show. Suggest a PLANE wind along +X keyed with the gust function, or a negative strength.",
+   "fx.py / clock.py: S15_ARROW['hit'] = (51, 2, 6) assumes a vertical chain. At f1895, censer_angle is 8.4 deg, so the cut point (chain link 10) is at (51.02, 2.18, 5.97). Aiming the arrow there would make the cut exact.",
+   "Integrator: DK_HeadFire is a shadowed point light, 480 W x (0.55 + 0.45 * pulse('head')), radius 0.18, gated by king_presence in S09. With sun + gate key it makes 3 shadowed lights; there is room for one more.",
+   "Integrator: before a final render, check S09 and S15 once with castle built. All review stills here used world + demonking plus the test gate stand-in."
+  ],
+  "known_issues": [
+   "Cloak motion is subtle because the pin goals hold the shape. The gate-breath twitch is not readable, partly because of the world gust issue in requests.",
+   "From the front (S09) the silhouette still reads somewhat rectangular or shrine-like at shot scale. The collar cage reads as a lantern dome; the staff and hanging censer carry the unique read.",
+   "Scales seen edge-on at the cloak's side edges look slightly fuzzy at grazing angles.",
+   "Only tested with world + demonking (+ the test gate stand-in), not with castle, characters or fx together.",
+   "The s/frame measurement ran while another Blender process shared the GPU, so 5.0 s/f is pessimistic. BIBLE budget for S11 is 4.5 s/f for the whole shot.",
+   "S13 and S14 never show the King in frame (by shot design). There he contributes only his fire shadow and head light."
+  ],
+  "review_sheet": "build\\review\\demonking.jpg",
+  "external_assets": [
+   "None. All geometry, materials and motion are procedural code in film/demonking.py; nothing was downloaded."
+  ],
+  "timings": "Module build per shot with caches: 2.1-3.2 s. With a cloth bake: 12-21 s (bake 10-16 s for 128-224 frames including 32 pre-roll frames, plus 0.2-0.4 s PC2 write). Draft stills at --scale 40: 0.5-3 s per frame, 12-30 s per tools/blend.py run. S11 f1400-1402 at --scale 100 --quality final (world + King with 3,200 scales and the cloth cache + test gate light): 9.9 s for the first frame including shader compile, then 5.0 and 5.0 s/frame, with another Blender process on the GPU. About 29 Blender runs in total."
+ },
+ {
+  "module": "fx",
+  "status": "done",
+  "summary": "film/fx.py is promoted and identical to film/_wip_fx.py. It builds FX for all 16 shots, because every shot's `mods` includes 'fx', in 0.3-1.8 s per shot with no caches needed. I rewrote the earlier rough pass. Persistent traces (burnt path, embers, scorch, footprints) now age in world seconds, so S05 shows cooled embers and S06 cold char. Smoke and dust are analytic wind-advected volumes instead of ball sprites. Beams are soft Gaussian-profile emissive cones. The violet pulse and the grey drain follow the plaza paving's hex lattice so they sit on the joints. S04 builds 12 bronze-and-sunglass dishes (96 facets each) whose mirrors bisect sun and target; incidence logs 57.8 -> 28.5 deg at the battery centre and at most 59.92 deg per dish, and golden beams pour between the dish frames. S06 has a smoke column that swallows the sun between local f24 and f30, casts a shadow band over the party, and is lit from inside by Ine's 400 W cold-white flare at f60. S07 has a soft golden shield-to-heart shaft with a flare at the heart; S09 has violet flame tongues with a moving shadow-casting light that turns the plaza violet; S12 has violet heads racing up the black fingers and lighting the hex joints. S14 relays shield -> lens -> tip with brightness tied to v; S15 has the arrow, chain sparks, golden afterimages with a light trail, glowing footprints, clash arcs, the flash and a 120 m/s dust ring. The main limit is the S04 camera: it sits 1.6 m above the Southspur, so the plateau rim hides the plain and the spots, burnt path and most smoke are never seen there (camera request below).",
+  "acceptance": [
+   {
+    "test": "film/fx.py imports cleanly and builds every shot whose mods include fx (S01-S16)",
+    "passed": true,
+    "evidence": "All 16 shots built without errors in 40 still runs (build/logs/still_S??_fx_*.log, exit=0), 0.3-1.8 s per shot; fx.py == _wip_fx.py (cmp)"
+   },
+   {
+    "test": "S04 f430/f460: 12 beams, incidence angles logged, all <= 60 deg",
+    "passed": true,
+    "evidence": "Log: battery centre 57.8 -> 28.5 deg (BIBLE 57.7 -> 28.6), all dishes 25.36..59.92 deg, per-dish f409/f489 values. build/stills/fx_S04_f00430.png and fx_S04_f00460.png show bright shafts streaming between the dish frames. Only part of the 12 is visible because FX_Dish_08 blocks the left half (camera issue)"
+   },
+   {
+    "test": "S05 f560 contact dust only where/when the lines meet",
+    "passed": true,
+    "evidence": "Volume density gated by t_world(contact_m_at(y)); log: |Y|<=7.9 m at f560, 49 m at f720. fx_S05_f00560/f00700 show a small dark dust cloud at (-347,0) beside the black corridor. It is small and subtle, as the clock dictates"
+   },
+   {
+    "test": "S06 f760/f782: sun hidden from local f30, flare lights the smoke from inside",
+    "passed": true,
+    "evidence": "fx_S06_f00745 shows the sun just above the rising billow; fx_S06_f00760 has the sun hidden and the party ground in the column's shadow band; fx_S06_f00782 has the flare (400 W, r 0.1, #F4F1FF, shadow) glowing inside the smoke"
+   },
+   {
+    "test": "S07 f896 shield beam to the golem heart",
+    "passed": true,
+    "evidence": "Incidence 47.0 deg, normal (-0.656,0.606,0.45) vs clock (-0.656,0.61,0.445). fx_S07_f00896 shows a golden shaft from the shield (lower right) to the heart flare (upper left)"
+   },
+   {
+    "test": "S09 f1120 fire stream with moving violet shadow light",
+    "passed": true,
+    "evidence": "Head at X=150.0 at f1120, 40 m/s; FX_FireStream point light 5e5 W #8A5CFF with shadow on. fx_S09_f01120 shows the head small at 172 m; fx_S09_f01160 shows flame tongues and violet light on the plaza"
+   },
+   {
+    "test": "S12 f1530 violet pulse on the shadow fingers",
+    "passed": true,
+    "evidence": "Contact at f1525 (m=2.3574), reaches Ria at f1557.4. fx_S12_f01530/f01545 (rendered with debug proxies and a debug gate-fire light) show violet heads on the fingers lighting the hex joints. The drain starts at X=54"
+   },
+   {
+    "test": "S14 f1800/f1840 relay sun->shield->lens->tip, thickness/brightness ~ v, scorch",
+    "passed": true,
+    "evidence": "Shield incidence 26.1 deg, normal (-0.889,0.222,0.401); v 0.288 -> 0.233. fx_S14_f01800/f01840 show a faint incident shaft, the shield->lens shaft and the lens cone focusing on the tip. Nothing uses #FFF3D6 before f1817"
+   },
+   {
+    "test": "S15 f1900 and f1921",
+    "passed": true,
+    "evidence": "fx_S15_f01900 shows the chain-cut sparks; Ria is still off-frame, see requests. fx_S15_f01912 shows the afterimages at alpha 0.6/0.4, the light trail and golden footprints. fx_S15_f01921 is the white burst (render.py +4 EV) with the flash core, arcs and dust ring"
+   },
+   {
+    "test": "S16 f2041 and persistent traces (R4)",
+    "passed": true,
+    "evidence": "fx_S16_f02041 shows the spent dishes on the spur; burnt path, drain, scorch and footprints are present (lift 0.49 m at 2 km). The path is barely visible on the dark plain"
+   },
+   {
+    "test": "S01 f60 crows",
+    "passed": false,
+    "evidence": "1500 GN crows perch on the 24 rib curves (z 179-351) and take off when seam_z passes their perch (first at f48; 1500 airborne by f144). In fx_S01_f00060 they are not visible: 1-2 px at 4.4 km under act-I mist, and castle.py is not promoted, so there is no context to judge them against. Unverified"
+   },
+   {
+    "test": "At least one reviewed still per shot; build/review/fx.jpg",
+    "passed": true,
+    "evidence": "build/review/fx.jpg holds 24 tiles covering S01-S16"
+   },
+   {
+    "test": "Shadow-casting lights only flare and fire stream; no frame_change handlers",
+    "passed": true,
+    "evidence": "Only FX_Flare (S06) and FX_FireStream (S09) have use_shadow=True; everything else is keyed with clock.key_series or keyed Value nodes"
+   }
+  ],
+  "stills": [
+   "build\\review\\fx.jpg",
+   "build\\stills\\fx_S01_f00060.png",
+   "build\\stills\\fx_S02_f00220.png",
+   "build\\stills\\fx_S03_f00340.png",
+   "build\\stills\\fx_S04_f00430.png",
+   "build\\stills\\fx_S04_f00460.png",
+   "build\\stills\\fx_S04_f00500.png",
+   "build\\stills\\fx_S04alt_f00430.png",
+   "build\\stills\\fx_S05_f00560.png",
+   "build\\stills\\fx_S05_f00700.png",
+   "build\\stills\\fx_S06_f00745.png",
+   "build\\stills\\fx_S06_f00760.png",
+   "build\\stills\\fx_S06_f00782.png",
+   "build\\stills\\fx_S07_f00896.png",
+   "build\\stills\\fx_S08_f00961.png",
+   "build\\stills\\fx_S09_f01120.png",
+   "build\\stills\\fx_S09_f01160.png",
+   "build\\stills\\fx_S10_f01260.png",
+   "build\\stills\\fx_S11_f01400.png",
+   "build\\stills\\fx_S12_f01530.png",
+   "build\\stills\\fx_S12_f01545.png",
+   "build\\stills\\fx_S13_f01668.png",
+   "build\\stills\\fx_S14_f01800.png",
+   "build\\stills\\fx_S14_f01840.png",
+   "build\\stills\\fx_S15_f01900.png",
+   "build\\stills\\fx_S15_f01912.png",
+   "build\\stills\\fx_S15_f01921.png",
+   "build\\stills\\fx_S16_f02041.png"
+  ],
+  "deviations": [
+   "S04 spot layout: the lead row sits at front-4 m and the trailing row at the sweep front, instead of centred at +-2 m. Centred rows put FX_Dish_00 at 60.06 deg at f409; this keeps every dish at or under 60 deg (max 59.92).",
+   "S04/S05/S08 smoke and dust, S06 column and S14 scorch smoke are analytic volumes advected with the (6,0,0) wind and only built inside vol_end. Spot flames, haze glow and flare core are emissive cards. Beams (S04, S07, S14) are emissive cones with an integrated Gaussian profile, which is the BIBLE §10 fallback-equivalent.",
+   "S04 burn plume rises at 11 m/s (buoyant flash of crust vaporised under ~100x sunlight) so some of it clears the Southspur rim within the shot.",
+   "S06 has no volumetric shadows, so the column's shadow on the party comes from a camera-invisible shadow-only card keyed on from local f22-30. A faked rim emission stands in for the column's self-shadowed silver lining.",
+   "S07: I dropped the incident sun->shield shaft because it passes right beside the lens and reads as a blur; the reflected beam carries the beat.",
+   "S09 fire stream is camera-facing flame slices every 3.5 m with absorbing alpha, plus a floor glow. Its moving light is 5e5 W (part of the gate fire in transit) so the party's shadows visibly turn.",
+   "S12 pulse and the drain strip reproduce world.py's paving hex lattice in their own shaders (1.2 m flats, flat sides +-X, same offsets) rather than reading the world's paving, so they line up without cross-module reads.",
+   "Drain: a faint neutral grey emission (<=0.035) keeps the drained strip readable as grey inside Ria's black shadow finger.",
+   "Persistent traces age in world time (t_world), not frames, so embers are cold by S06 and the footprint glow is gone by S16.",
+   "Decal lift above the ground grows with camera distance (2.5e-4*d, clamped 0.03-0.6 m) to avoid depth fighting with coarse far terrain (S16: 0.49 m at 2 km).",
+   "Additions not in the shot table: low backlit march dust over the allied blocks (S02) and thin smoulder over the burnt path (S05, S08). Burnt path, drain and footprints are blended (not dithered) decals.",
+   "Ward arcs: the BIBLE says FX_Ward but CONTRACT assigns them to demonking (DK_Ward), so fx does not build them.",
+   "Crows are salt-pale, scale 1.5-1.9 (wingspan about 1.9-2.4 m), so they reach 2-3 px at 4.4 km."
+  ],
+  "requests": [
+   "S04 camera (shots.py/cameras.py, integrator): (-150,-318,31.6) is 1.6 m above the Southspur top. The rim 43 m ahead hides everything on the plain below ~20 m at the path's distance, so spots, flames, burnt path and most smoke are never seen. FX_Dish_08, 9.6 m away, fills about half the frame. A camera 12 m higher (fx_S04alt_f00430, from (-150,-345,44)) still has dish row 0 over the path line. Suggest (-160,-345,58) -> (-177,0,0): the path line lands at frame centre, row-0 dish tops sit in the lower fifth and the beams rise from them; I checked this by projection only, not by render.",
+   "render.py compositor: the depth-based distance mist is mixed over volumes that sit in front of far geometry, because volumes don't write depth. It shows as a horizontal band cutting through the S06 smoke column at the ridge line (fx_S06_f00760). It also affects any FX volume against the horizon. Suggest attenuating the mist by volume transmittance or using a separate mist pass.",
+   "S15 acceptance frame f1900: Ria is at x=6.9 then, off-frame left (the frame's Y=0 line starts at x~26), so afterimages and footprints only enter from ~f1909. Consider reviewing at f1912 (fx_S15_f01912 shows them).",
+   "world builder: please keep the paving hex lattice (TILE 1.2, flat sides +-X, +1000 / +1000*sqrt3 offsets) stable, or expose it in core/clock. fx_S12 pulse and the drain overlay rely on it.",
+   "S01 crows still need a check once castle.py is promoted. At 4.4 km under act-I mist they are 2-3 px at full resolution and only read against the dark basalt.",
+   "Ownership note: BIBLE §6.2 names FX_Ward, but CONTRACT gives the ward arcs to demonking (DK_Ward). fx leaves them to demonking."
+  ],
+  "known_issues": [
+   "S04 official frame shows only the dishes and the beam shafts leaving them; the spots, burnt-path glow and most of the burn smoke are hidden by the Southspur rim (camera request).",
+   "Volumes at draft quality (16 px tiles) look blocky and soft; final quality uses 8/4 px tiles. The S06 column shape and S04/S05 smoke were only judged at draft.",
+   "S05 contact dust is small and low-contrast, especially early: the clock spreads contact at 6.2 m/s, so only |Y|<=7.9 m by f560. The last density and ramp increase was not re-rendered.",
+   "S16: the burnt path is a ~52x7 px dark patch at 2 km on an already dark twilight plain and is hard to see.",
+   "S10: the burnt path's east end at X~-7 reads as a slightly straight diagonal cut.",
+   "Far burnt path shows small golden grazing-angle glints of fused glass when the camera looks into the low sun (S06, S12). Reduced, but still present.",
+   "S09 at f1120 (head 172 m away) the stream is small; it reads fully from about f1150 onward.",
+   "Not re-rendered after their last small tweaks: S02 dust density, crow colour and size, char colour in S11 and S16. Those stills predate the final parameters.",
+   "S12 to S15 stills were rendered with FX_DEBUG=proxies,fire (grey capsules and a debug gate-fire light) because characters, castle and demonking were not in the test builds. Debug objects only appear when FX_DEBUG is set.",
+   "The S01 crows acceptance item is marked failed above: unverified, crows not visible in my stills, castle.py not promoted."
+  ],
+  "external_assets": [
+   "None. All geometry, materials, volumes and GN systems are procedural code in film/fx.py; no downloads, textures or third-party assets."
+  ],
+  "review_sheet": "build\\review\\fx.jpg",
+  "timings": "fx module build per shot: 0.3-1.8 s (S04 with 12 dishes 1.1-1.8 s, S09 0.4 s, S15 0.5-1.0 s); no caches needed. Draft stills at scale 40-50: first frame 2-68 s, mostly EEVEE shader compile and waiting for shared GPU slots; following frames 0.3-1.1 s/frame. Whole runs 8-79 s. 40 Blender runs in total, which is over the ~30 target, for three review passes."
+ }
+]
