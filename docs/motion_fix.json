@@ -1,0 +1,175 @@
+[
+ {
+  "module": "characters",
+  "tasks": [
+   {
+    "id": "1",
+    "status": "partial",
+    "evidence": "S02 draw rewritten (s02_draw, S02_DRAW, ease_trap). The hilt slides up the scabbard axis over lf 3-10. The blade then swings tip-down, out to her right, to vertical over lf 9-23 in the plane of her back (flat to the camera), with a trapezoid speed profile. The hand follows a curve out to her right, then blends to the unchanged sun pose P4 over lf 23-32. The later raise and the f196-236 tip glint are untouched. Measured: the blade turns at most 18.8 deg/frame (f159, was ~90); tip speed at most 0.38 m/frame; Ria's right-arm IK gap is at most 5 cm (f158-160). The blade never crosses the hood: full-build f154-162 in build/review/mfix_characters/s02c_tile.png, consecutive f153-168 in s02b_tile.png. PARTIAL because the slide is 0.36 m, not ~0.9 m. Her arm reaches 0.55 m and the throat sits ~0.15 m from the shoulder, so with a fixed back scabbard the hand can never get the 1.13 m from the throat needed for the 1.0 m blade to clear. The last ~0.6 m leaves the scabbard sideways as the swing starts (2 frames, motion-blurred, reads as an open-sided scabbard). A full slide would need the scabbard itself animated (left hand pulling it down), which I did not do."
+   },
+   {
+    "id": "2",
+    "status": "done",
+    "evidence": "Cause: the pins and proxies did move during the old 32-frame pre-roll, but the rig ran at 6 m/s from the first pre-roll frame. That kicked the cape like a ~1.7 s pendulum that was still swinging at f0: the hem-minus-pin-row vector was 1.11 m off its running mean at f0. Fix, S06 only (PREROLL_SHOT/RUNUP, Cx.pos): an 88-frame pre-roll in which the party stands, accelerates with eased speed over lf -72..-16, then cruises. Every position at lf >= -16 and every visible foot plant is unchanged. Re-baked; new settle diagnostic in _bake: cape deviation 0.05 m at f0 vs a 0.064 m mean over f20+, all f0-f12 <= 0.17 m; veil 0.02, tail 0.07. The full build at f721-726 shows the cape hanging quietly (s06b_cape.png; old flare in s06_cape_old.jpg)."
+   },
+   {
+    "id": "3",
+    "status": "done",
+    "evidence": "Added an arm spec ('mix', a, b, w) that slerps two solved arms, a weighted look_at(w, base) and a '_string_draw' override. Ine's right hand eases from the run swing onto the string over lf 36-44, replacing the old k_in>0.05 snap at f759. Release stays at S06_RELEASE = flare frame - 3 = 778: the hand leaves the anchor for the follow-through over f777-780, never returns to the string, and blends into swing_arms over rl+4..rl+12 (f782-790). The head look is weighted by k_in, so the head comes back over f783-795 (yaw ~25, 12, 3 deg at f792-794 instead of a 150 deg snap at 793-794). Full build f757-760, 777-786, 792-793 in s06b_ine.png. Bow aim vs the flare point is still 0.00 deg at f778/f781."
+   },
+   {
+    "id": "4",
+    "status": "done",
+    "evidence": "s14_apex() copies fx.relay_s14's path (the scorch line, then inside clock.S14_LENS_SWING (34,52) up to the guard and along the blade, eased by arc length). The lens normal leans 30% toward that apex, as it did in the scorch phase, and is exact on the tip from local 52, so lens and beam move together. Lens turn is at most 3.51 deg/frame (f1774; was ~25-35 deg in ~2 frames). Siel's look target blends from the ground to S14_TIP over local 30-46. pty_white (white_at) is 0 through f1816, 0.44 at 1817, 0.75 at 1818, 0.94 at 1819, 1 at 1820 (ease-out). Blade pixels: 1816 (247,212,163), 1817 (254,234,200), 1818 (255,242,213), 1820 (255,246,220), so no #FFF3D6 before 1817. Anchors at local 88 (f1817) and f1840: tip error 0.00 cm, lens centre error 0.00 cm, normal 0.000 deg off the tip line, shield point 0.00 cm. Full build f1768-1774 in s14b_tile.png."
+   },
+   {
+    "id": "5",
+    "status": "done",
+    "evidence": "The staff and ring (and the lens) were already visible_shadow=False in S09-S13, so the rim cannot have made the finger jump. The real cause was Siel's S11 look target switching from the King to the sky at k>0.3, which is lf 78 = f1399 exactly. That head snap moved her hood and veil, and ~2 cm of hood height is ~0.9 m of finger at this sun. Her head now blends between the two targets over lf 64-98 (veil re-baked). In the full build, the finger-tip length grows smoothly (137.1 to 143.9 px over f1393-1408, at most 2.2 px/frame); old frames had steps of -4.5 px at 1393 and -7 px at 1399. Ring brass roughness is raised to 0.5 in S10/S11 (S12 is already 0.64 via METAL_SHOT). The f1394 star is gone: 2-4 pixels over 700 every frame vs 44 at f1394 before. The f1512 contact is unchanged: Ria's tip 54.01 for the 54.0 hem; Siel's 51.98."
+   },
+   {
+    "id": "6",
+    "status": "done",
+    "evidence": "Ghost alphas are now (0.3, 0.2, 0.1); Ghost_0 fades over S15_DASH end -7..-2 (f1912-1917), the others as before. ria_rim() adds a faint warm emission rim to every material on Ria's meshes (not the blade), weighted by an object property pty_rim that only Ria's objects carry. It rises f1910-1915 and fades f1927-1945 (k 1.25, colour #F2A64B, exposure compensated). No light is added, so the lights rule is unaffected. Full build f1913-1920, 1930 (s15b_tile.png vs s15_old_tile2.png): the real Ria now reads as a warm figure against the dark King and castle through the dash end and the clash, and the ghosts are faint. The blade still meets the clash point (0.00 cm at f1921)."
+   }
+  ],
+  "rerender_shots": [
+   "S02",
+   "S06",
+   "S10",
+   "S11",
+   "S14",
+   "S15"
+  ],
+  "notes": "Only film/characters.py was edited. Review sheets and crops are in build\\review\\mfix_characters\\; stills are build/stills/mfix_characters_*.\n\nRe-render list:\n- S02: draw; Ria's cape re-baked.\n- S06: cape, veil and tail re-baked with the run-up pre-roll; Ine's release.\n- S10: ring roughness only (S10 cloth caches reused, so the animation is identical).\n- S11: Siel's head blend, veil re-baked, ring roughness.\n- S14: lens swing, Siel's head, pty_white bloom; Siel's veil re-baked.\n- S15: ghosts and rim.\n\nS12 does NOT need a re-render: identical animation (it reused its pre-change caches) and no material change. S07, S08, S09 and S13 have identical animation: the animation-hash suffixes of their new cache files match the old ones exactly. However, their cloth caches re-baked in my test runs because the world wind signature changed: S07 w35c7c70c to wb6837296, S08 to wfe6ff1bf, S09 wd06728eb to w16d01b67, S13 veil wd08040f6 to wfe6ff1bf. That comes from the world module, not from characters; decide on those shots from the world fixer's changes.\n\nUnchanged shots: refactoring the arm loop into _solve_arm and look_at into the weighted version gives identical results at weight 1 (the fist is still skipped when a prop is missing). The cache hashes above confirm it for S07-S10, S12 and S13.\n\nOther fixers' builds already import my current characters.py; S11 and S14 veil caches were baked by their runs with my code, so they are valid.\n\nNew test-only hook: env PTY_IKLOG=1 logs every frame with an IK shortfall over 3 cm.\n\nRemaining minor items:\n- S08 has the same start-of-shot cape settle as S06 had (0.55 m deviation at f0, settled by f12, walking at 1.5 m/s). Not in my list and not reported, so I left it; adding S08 to PREROLL_SHOT/RUNUP would fix it at the cost of an S08 re-render.\n- Ine's per-shot armR IK maximum in S06 is now 12.6 cm (was 9.9). It occurs at lf 36-37, where the string solve has under 5% weight in the mix, so it is not visible.\n\n17 Blender runs used."
+ },
+ {
+  "module": "fx",
+  "tasks": [
+   {
+    "id": "1",
+    "status": "done",
+    "evidence": "film/fx.py: added FX.S04_END_TAPER = 10 and FX.s04_env(f) = 1 - smoothstep(b-10, b, f), which runs from 1 at f479 to 0 at f489. beams_s04 inten() is multiplied by it, and that one value drives the 12 beams, the spot cores and FX_SpotLight. Spot flames now fade over b-9..b+3. The spot haze gets an afterglow term that rises while the beams fade and then decays, so it no longer jumps at b. _dish_glow (facet emission) is multiplied by the same envelope down to a 0.02 residue and stays at 0.02 after b. In S04 only, the burnt path's white-hot / warm front fades over the matching last stretch of the path (x -304.5 -> -347), so no hot front races on after the beams have gone. The smoke is unchanged. Final-quality consecutive stills build/stills/mfix_fx_S04_f00479..490.png, sheets build/review/mfix_fx_S04_new.jpg vs mfix_fx_S04_old.jpg. Lower-band (y>0.62) mean of the new stills: 120.0, 119.7, 120.3, 118.6, 115.5, 113.8, 112.1, 109.2, 107.2, 106.1, 105.8, 105.7 (f479-490), at most 3.1 per frame. The old frames go 123.9 -> 106.5 in one frame at 489->490. The dish interior glow fades with the beams, and f479 still matches the old frame (120.0 vs 120.8)."
+   },
+   {
+    "id": "2",
+    "status": "done",
+    "evidence": "film/fx.py relay_s14: the focus apex now moves in clock.S14_LENS_SWING (local 34-52, core.ease_in_out on arc length). The path goes from the moving scorch-line point (clock timing, f16-40) up to the guard Gd = T - 1.0*S14_SWORD_DIR = (0.02,-1.46,2.03), then up the blade line to T. focus_level() falls 1 -> 0.2 in the first 0.45 m off the ground, stays at 0.2 until the guard, and returns to 1 over 0.85 of the blade. It scales FX_FocusGlow. FX_FocusLight energy = 90*vk*on*focus_level*min(1,(d/d_final)^2), measured to Ria's sword hand, so the hand never gets more light than from the final focus. The log prints the per-frame values (apex z / level / light factor), for example 40:0.80/0.20/0.11, 44:1.75/0.20/0.02, 48:2.63/0.84/0.46, 52:3.01/1.00/1.00. The first render (build/stills/mfix_fx_S14_f01763..1781.png) still showed a near-white ellipse at f1771-1772, pixel (235,222,206). That was the 0.1 m light's own specular image on her armour. FX_FocusLight.specular_factor is now keyed to (focus_level-0.2)/0.8. Re-render build/stills/mfix_fx_S14b_f01768..1781,1800.png, sheet build/review/mfix_fx_S14_hilt_b.jpg, shows a dim focus climbing smoothly ground -> hands -> guard -> blade -> tip with no blob. There are 0 pixels with min channel >= 215 around the hands in 1766-1781; the old 1771 had 383 pixels >= 245. f1781 and f1800 match the old frames (mean |d| 1.2). In S14 only, the scorch decal's white-hot front also fades over u 0.75-0.92 as the focus lifts off. Local copies: characters' S14_SWORD_DIR (0,-0.22,0.975) and the guard 1.0 m below the tip. Characters' lens normal still snapped at local 40-44 in these renders, which is the characters fixer's change to make."
+   },
+   {
+    "id": "3",
+    "status": "done",
+    "evidence": "film/fx.py flare_s06: f_shot = clock.S06_FLARE_FRAME - 3 (778) and k = (f - f_shot)/(f_burst - f_shot), so the streak starts at the bow with k=0 and reaches the burst at f781. Visibility is f778-780. The trail card length is also scaled to the distance travelled (min 0.6 m), so on the release frame no 6 m streak hangs behind the bow toward the camera. Final stills build/stills/mfix_fx_S06_f00776..781.png, sheets build/review/mfix_fx_S06_new.jpg / _old.jpg / mfix_fx_S06_zoom.jpg: 777 has no streak (old: a streak already mid-air), 778 is a short streak at Ine's bow, 779 and 780 are in flight, 781 is the burst. The log says 'streak from Ine's bow (-249.1, 2.6, 1.5) f778-780'."
+   },
+   {
+    "id": "4",
+    "status": "done",
+    "evidence": "armies.py r4 (read 07:13 and re-checked 07:33): G1_SLAM=(22,34), G1_FIST_LAND = S07.f0+34 = global 875, G1_FIST_LAND_XYZ=(-33.74,2.02,0.0). Local copies are FX.S07_FIST_LAND_LF=34 and FX.S07_FIST_LAND_XY=(-33.74,2.02); the armies log confirms 0.00 m drift. New fx.slam_dust_s07() is called in build() for S07. It makes 15 self-lit, camera-facing ash-and-salt puff cards (M_FX_SlamPuff, additive+absorb like the S05 contact puffs): 11 roll out along the ground 5-9 m in about 1 s and 4 rise to about 6 m. They grow, drift +X at 3 m/s and thin over about 2 s, and are visible from f875. The first version was a volume, and it smeared into a dark band near the ground (build/stills/mfix_fx_S07_f00873..896.png), so I replaced it. Final stills of the card version: build/stills/mfix_fx_S07b_f00874..885,896,910.png, sheet build/review/mfix_fx_S07b_zoom.jpg, show a warm grey puff at the fist in front of the golem's right foot from f876, rolling out by 877-885, clear of the party and inside the static framing. Opacity was then reduced slightly (0.55->0.5, faster decay) and checked at draft quality: build/stills/mfix_fx_reg_S07_f00880.png / f00896.png. If armies moves the landing again, the two FX.S07_FIST_LAND_* constants must follow."
+   }
+  ],
+  "rerender_shots": [
+   "S04",
+   "S06",
+   "S07",
+   "S14"
+  ],
+  "notes": "All four items are done. I edited only film/fx.py (VERSION string unchanged, no fx caches touched) plus scratch output in build/stills/mfix_fx_* and build/review/mfix_fx*. Each change is gated by shot id, so only S04, S06, S07 and S14 change.\n\nRegression check: one full-build draft still per other fx shot (S01:100, S02:200, S03:340, S05:625, S08:1000, S09:1120, S10:1260, S11:1450, S12:1530, S13:1668, S15:1921, S16:2041), all rc=0, at build/stills/mfix_fx_reg_*.png. They match build/frames by eye (sheets build/review/mfix_fx_reg_a.jpg, mfix_fx_reg_a_old.jpg, mfix_fx_reg_b.jpg).\n\nBlender runs: 19 in total (6 verification runs + a 13-run regression batch).\n\nCoordination points:\n(a) The S14 path uses local copies of characters' S14_SWORD_DIR (0,-0.22,0.975) and a guard 1.0 m below the tip (blade length; grip 1.10 m). If characters changes Ria's S14 blade pose, update FX.S14_SWORD_DIR and FX.S14_GUARD_D. In my renders characters' lens normal still snapped at local 40-44. The characters fixer should use the same eased S14_LENS_SWING window, so the ring turns with the focus.\n(b) clock's scorch event still ends at local 40. The focus leaves the ground from local 34 but stays within 0.4 m of it until about local 38, and the scorch's white-hot front fades over that stretch in S14 only. The char decal still reaches S14_SCORCH p1.\n(c) The S07 puff is keyed from the local copies S07_FIST_LAND_LF=34 and S07_FIST_LAND_XY=(-33.74,2.02), taken from armies' G1_FIST_LAND and G1_FIST_LAND_XYZ. Keep them in sync if armies retimes the slam. I did not see the earlier armies report value (-32.7,-8.2) in the code.\n(d) FX_FocusLight.specular_factor is now keyed per frame in S14."
+ },
+ {
+  "module": "armies",
+  "tasks": [
+   {
+    "id": "1",
+    "status": "done",
+    "evidence": "S05 ghosting: crowd culling and LOD are now worked out once per shot in Python (shot_lod over every shot frame, using a replica of the shot camera). Each ARM_* object keeps the same set of agents for the whole shot, and every instance gets a stable INT 'id' (the agent index, stored on the instance domain). An FILM_ARM_DIAG check at f643-645 found 8037 instances, 0 duplicate ids, 0 gone or new between frames, and a largest per-frame move of 0.23 m, so each agent is paired with itself. The pike and infantry blocks are now sharp on every frame of 640-648 and 550-556; the old frames ghost at 552, 554, 644 and 646 (build/review/mfix_armies_S05_pike.jpg, mfix_armies_S05_550crop.jpg, mfix_armies_S05_640.jpg). The golden streaks are gone at 620, 638 and 651 (mfix_armies_S05_streak.jpg, old frames on the left)."
+   },
+   {
+    "id": "2",
+    "status": "done",
+    "evidence": "Heaps and ash cards now come from their own objects (ARM_F_Heap{Near,Mid,Far}, ARM_F_Ash{Near,Mid}). Their LOD is fixed per shot, they never delete points (NoDel: scale 0 until they appear) and visible_shadow is False. The S06 heaps at 736-747 stay dark and backlit in every frame, while the old 737-741 flip to pale tan (build/review/mfix_armies_S06_right.jpg vs mfix_armies_S06_right_old.jpg, full-frame comparison in build/review/mfix_armies/s06_full.jpg). S08 at 990-992 keeps the cluster golden, where the old 991 goes grey-lilac (mfix_armies_S08_991b.jpg). S06 775-788 was not rendered; the same fix covers it."
+   },
+   {
+    "id": "3",
+    "status": "done",
+    "evidence": "The foot-plant hold is now weighted by CW per agent and shot: 0 below about 48 px of projected height, 1 above about 96 px, smoothstep in between. It is also clamped to the time the current path segment has run, so a stop-to-walk, speed or heading change can never pull the root backwards. The S03 foreground thralls are at most about 26 px, so CW = 0 and they glide. Tracking one isolated agent over f341-352 at full res (stills mfix_armies_S03_f00341-352) gave old dx [0.7,-2.2,-2.8,-2.8,-2.4,-3.6,-3.2,-3.2,-0.2,-3.5,-3.0] (one step backwards, std 1.32) and new dx [-1.9,-2.1,-2.1,-2.3,-1.7,-3.8,-3.3,-2.0,-3.0,-3.1,-2.6] (no backward steps, std 0.65). What is left is limb swing inside the pose meshes. A numpy mirror of the 40 largest S03 thralls gives a constant -3.8 px/frame root motion."
+   },
+   {
+    "id": "4",
+    "status": "done",
+    "evidence": "In s07_pose the shudder is now 0.035k sin(0.62 lf) + 0.02k sin(0.97 lf + 1), which is 2.4 and 3.7 Hz (both under 1 rad/frame), with the same k ramp, plus a slow 0.4 Hz strain lean (0.04k sin(0.11 lf)). Phase correlation on the golem over 930-936 gives a smooth swing with no frame-to-frame sign alternation: dx -3.7,-3.9,-2.3,0.0,1.3,0.9 px (build/review/mfix_armies_S07_shudder.jpg)."
+   },
+   {
+    "id": "5",
+    "status": "done",
+    "evidence": "The S07 timing is rebuilt. Wind-up runs local 0-20 and the fist stays in frame (screen y >= 0.13). The overhand slam runs 22-34 and lands at local 34 = global 875. The fist stays planted 34-38, then the golem rears up 38-56 so the heart is upright at clock.GOLEM_HEART for the f896 beam hit (pelvis dz is now 0.024, so the feet stay planted; before it was 0.77 and the feet floated about 0.25 m). New module constants are G1_WINDUP=(0,20), G1_SLAM=(22,34), G1_RISE=(38,56), G1_FIST_LAND=875 and G1_FIST_LAND_XYZ=(-33.74, 2.02, 0.0), the ground contact in front of the golem's right foot at screen x about 0.21, y about 0.81, clear of the legs and the party. build_g1 logs them ('G1 fist slam lands at global f875 ... drift 0.00 m; root (-24.93, 2.43)'), and the same value is put in ctx.reg['armies']['g1_fist_land']. In the rendered stills (build/review/mfix_armies_S07_slam.jpg) the arm rises, comes down in frame and lands at 875, and the beam still hits the heart at 896. G1's root moved about 1 m, from (-23.96,2.74) to (-24.93,2.43), because the pose at local 56 is more upright."
+   }
+  ],
+  "rerender_shots": [
+   "S02",
+   "S03",
+   "S04",
+   "S05",
+   "S06",
+   "S07",
+   "S08",
+   "S01",
+   "S09",
+   "S10",
+   "S11",
+   "S12",
+   "S13",
+   "S14",
+   "S16"
+  ],
+  "notes": "Only film/armies.py was edited, plus outputs under build/stills/mfix_armies_*, build/review/mfix_armies* and build/review/mfix_armies/. Cache files were not touched: VERSION is still 18 and the per-shot npz files are reused, because the cull/LOD sets are computed at build time in about 1-2 s.\n\nRe-render split. The shots with visible motion changes are S02 (motion blur pairing during the crane, near allies keep the foot-plant hold while the rest glide), S03, S04 (motion blur with the shake, ash/heap objects, thralls glide), S05, S06, S07 and S08. In the other army shots (S01, S09-S14, S16) the module output also changed: heaps cast no shadow, LOD is fixed per shot, and small agents glide. Their regression stills look the same as build/frames. Sheets: build/review/mfix_armies_reg_A.jpg (S01, S02, S04, S09, S10) and mfix_armies_reg_B.jpg (S11-S14, S16). S02 at 260 differs only because of the integrator's new crane. S15 is not affected.\n\nThings for the integrator to know:\n(a) The S13 still shows bright white shield glints along the allied row at 1668 that are not in build/frames/01668. An A/B still built with the untouched film/_wip_armies.py (still mfix_armies_regold_S13_f01668.png) shows the same glints (build/review/mfix_armies_reg_S13ab.jpg), so they come from another module's change, not this one.\n(b) The A/B run saved build/S13.blend with the old armies code. I touched film/armies.py afterwards so --reuse 1 will not pick up that stale blend.\n(c) Crowd culling now uses a replica of the shot camera (including S08's aim='angles' and S06's party_center target, frustum margin 7 m + 0.03 tan). Debug stills with --cam therefore only show agents that the shot camera sees.\n(d) fx appears to be adding slam dust already, starting around f877-878 near the new landing point. For an exact match use G1_FIST_LAND=875 and G1_FIST_LAND_XYZ=(-33.74, 2.02, 0.0).\n(e) Not addressed because it was not in my task list: the S07/S08 cut continuity issue (empty golem spot at 961).\n\nBlender runs used: 17."
+ },
+ {
+  "module": "world",
+  "tasks": [
+   {
+    "id": "1",
+    "status": "partial",
+    "evidence": "Root cause, measured: in S10 the camera is 165 m up, so the sun clipmap texel is about 6 cm in light space. At e = 2.05 deg that is about 1.75 m (28 px) along the ground. Ria walks along the light ray, so her head moves only 1.5 mm per frame across the shadow map. The tip therefore holds for about 40 frames and then jumps 28 px, and her 1.8 cm walking bob toggles it back and forth at each transition. Over the whole of S10 in the original frames, row 402 reads 974, 1001, 1002, 1030/1002 toggles, 1030, 1060/1032 toggles, 1061. That is three stair steps with toggles at 1207-1219, 1239-1251 and 1282-1295.\n\nWLD_Sun settings cannot fix this. I rendered S10 f1236-1251 at 100% and final quality for each test:\n- A: jitter off, filter 1.0. Same 25 px toggles at 1239/1244/1251, and the tip is trimmed 20 px.\n- B: jitter off, filter 2.0. 29 px toggles, tip trimmed 65 px.\n- C/D: WLD_Sun rolled 10.5 deg and 18.4 deg about its own axis. Tips are pixel-identical to the original, so EEVEE builds the sun's shadow basis from the direction alone.\n\nThe review's suggested jitter-off/filter change was therefore rejected. Instead, the S10 paving shader now carries the last metres of Ria's finger analytically: TIP_SHOT in film/world.py, with _tip_x and the TipX value keyed per frame. It is a black, no-specular stripe 0.31 m wide (her ShadowCap width) with edges that wobble ±3 cm, static in the ground. It runs from 3 m behind to 0.4 m past clock.party_xy('RIA').x + RIA_HEAD/tan(e) and fades out by +1.8 m. It stays inside the cap's true penumbra.\n\nResults at 100%, final quality, row 402 (threshold 90):\n- f1236-1251 (mfix_world_F): tip 1044 -> 1056 px, steps 0..2 px, no backward step. The original was 1002/1030, toggling by 28 px.\n- f1280-1297, final code (mfix_world_S10): 1076 -> 1090 px, steps -1..+3. The original was 1036/1063, toggling by 27 px at 1282, 1288 and 1294.\n\nRia's visible tip is now about 1 m longer than the shadow map's longest state. At the end of S10 it is still about 5 m short of the hem (X 54).\n\nS11 is not changed: TIP_SHOT is S10 only and the sun settings are untouched. The S11 re-check (mfix_world_S11 f1490, 1500, 1505, 1508-1512, 100%, final) gives the same row-444 tip/hem profile as build/frames, value for value: core end 1665 -> 1666, a half-lit gradient (peak 99 -> 87) into the hem at x 1680, touching at 1512. S12 is unchanged.\n\nNOT fixed: Siel's, Ine's and Gorvan's tips still step. For example, Gorvan's row 437 reads 846/871 at 1292/1297. Their ends are thin, tapering needles rather than a box cap, so a calibrated stripe would not match. Evidence: build/review/mfix_world_S10_F_tip.jpg, mfix_world_S10_1280_tip.jpg, mfix_world_S10_1250_cmp.png, mfix_world_S11_contact.jpg."
+   },
+   {
+    "id": "2",
+    "status": "done",
+    "evidence": "No world change was made, because the sun's settings do not cause this.\n- S02 already renders WLD_Sun with jitter off: S02 is not in CONFRONT.\n- I rendered the locked-off part (f180-185, 100%, final, with the integrator's 48 samples and motion blur) as it is now (mfix_world_S02sbase) and with jitter on plus overblur 10 (mfix_world_S02sjit).\n- The stipple in the cape/body shadow wedge beside the skirt is still there in both. The high-pass grain in crop x1000-1140, y620-740 is 0.84-0.90 now, 0.87-0.92 with jitter, and 0.76-0.87 in the original frames.\n- Jitter only evens out the frame-to-frame pattern: d_mean 0.8-0.9 every frame instead of alternating 0.6/1.3.\n\nIn the crane part (f218-223) motion blur already hides the grain. Note that the integrator's crane now starts at local 66 (f211), so the locked-off stretch is f145-210.\n\nThe grain is not caused by WLD_Sun. Likely sources are render.py (S02 is not 'sharp': shadow_resolution_scale 0.5 and 6 steps) or characters' cape/bow shadow geometry. Evidence: build/review/mfix_world_S02_static.jpg (rows: original, current, jitter at f181-183)."
+   }
+  ],
+  "rerender_shots": [
+   "S10"
+  ],
+  "notes": "**Re-render S10 only.** Every other shot builds a byte-identical world.\n- The paving material gets the stripe only when TIP_SHOT has an entry for the shot (S10 only). Otherwise the specular input still receives 0.15.\n- The sun code is back to its original form. The roll test hook was removed after it proved useless.\n\n**Edits:** only film\\world.py.\n- Docstring line for WLD_Plaza.\n- TIP_SHOT and the comment block after SUN_FILTER_KEY.\n- New `_tip_x()` helper.\n- `_mat_paving(px_rad, gate_lvl0, tip=None)`, which adds the stripe nodes.\n- In `build()`: the TipX key_series and a log line.\n- Test switch: FILM_WORLD_NOTIP=1 turns the stripe off for an A/B comparison.\n- film/_wip_world.py is now out of date. It was outside my allowed files, so the integrator may want to re-copy it.\n\n**Blender runs: 25.**\n- S10 tests: A, B, C, D, E, F.\n- S02 tests: four runs.\n- Final checks: S10 f1280-1297 and S11 f1490-1512.\n- Regression batch: S01, S03-S09 and S12-S16 at draft quality, 40% scale, all rc=0.\n\nContact sheet with one still per shot: build\\review\\mfix_world_reg.jpg. No world problems are visible in it.\n\n**Requests:**\n- **fx or characters:** Siel's, Ine's and Gorvan's S10 tips still step by 20-29 px at the same texel stride. One option is for characters to give them box-topped shadow-only caps like PTY_RIA_ShadowCap. World could then add them to TIP_SHOT, which needs y, half-width and effective height for each. The other option is the review's fx decal for those three. fx should not add a decal for Ria in S10, because world now covers her tip.\n- **Re-check after changes:** TIP_SHOT depends on clock.party_xy('RIA') in S10, clock.RIA_HEAD, and the shadow map's current longest state, which ends about 0.25 m short of RIA_HEAD/tan(e). If characters change Ria's S10 walk or cap, or the S10 sun angle or shadow resolution changes, re-check row 402 at f1236-1251.\n- **Integrator (render.py), S02 grain:** test shadow_resolution_scale 1.0 with 12-16 shadow steps (and/or shadow_ray_count 2) for S02. The sun's settings are not the cause."
+ },
+ {
+  "module": "demonking",
+  "tasks": [
+   {
+    "id": "1",
+    "status": "done",
+    "evidence": "Edited film/demonking.py, function ward_env (plus a new WARD_QUIET = (-14, 4) and ward_quiet()). The ward now returns 0 for clock.contact_frame()-14 <= f <= contact+4, which is global 1498-1516. A flash whose swing extreme falls inside that window is also dropped whole. Without that, the 1510-1517 flash (peak 1514) would leave a lone 2% tail frame at S12 f1517. The ramp (1-d/0.15)**0.6 is replaced by smoothstep(0,1,1-d/0.15)**1.5, so the first lit frame is 0-7% and the second 14-42%; before, they were about 30% and 60%. Peak values do not change. Per-frame envelopes (old/new): S11 1511 0.35/0, 1512 0.62/0; S12 1513 0.83/0, 1514 0.99/0, 1515 0.81/0, 1516 0.61/0, 1517 0.33/0; S11 1345 0.57/0.20, 1346 0.79/0.65, 1347 0.97/0.99. The Blender log line confirms it: '[demonking] ward quiet f1498-1516 (contact f1512); ... max in window 0.00' for S11 and S12. I verified at final quality, scale 50: S11 f1345-1347 and f1505-1512, and S12 f1513-1517 and f1554-1555. In the new frames no lattice appears near the touch point at 1511/1512; in the old frames it is plainly visible (build/review/mfix_demonking_S11_tipzoom.jpg, mfix_demonking_S11_new.jpg). Frame-to-frame change in the ward region, old to new: 1511 1.57 to 0.63, 1512 1.50 to 0.78. The 1510 baseline is 0.43, so the rest is the creeping shadow tip and other motion. In S12 the faint ward arcs beside the King at 1513-1516 are gone, so the ward is dark on both sides of the cut (build/review/mfix_demonking_S12_kingzoom.jpg, mfix_demonking_S12_new.jpg). The softer attack is visible: S11 f1345 shows a faint partial lattice instead of 60% (build/review/mfix_demonking_S11_attack.jpg, mfix_demonking_S12_attack.jpg). Regression stills at final quality, scale 50, for S09 f1190, S10 f1224, S13 f1668, S14 f1800 and S15 f1900 match build/frames (build/review/mfix_demonking_regress.jpg). The only intended difference is the dimmer S10 ward arc at f1224 (build/review/mfix_demonking_S10_ward.jpg). 7 Blender runs in total."
+   }
+  ],
+  "rerender_shots": [
+   "S10",
+   "S11",
+   "S12"
+  ],
+  "notes": "Re-render S10, S11 and S12; nothing else. If you re-render only the changed frames, these are the frames whose ward envelope changed. S10: 1223-1229, 1265-1271, 1306-1312. The top-down camera shows the ward as a thin arc beside the King, so the softer attack is visible there; at f1224 it dims from 62% to 27%. S11: 1344-1350, 1386-1392, 1427-1434, 1469-1475, 1511-1512. S12: 1513-1517, 1553-1559, 1594-1600. These shots need no re-render: S09 (every ward frame is already forced to 0 by the King-presence gate, since presence is under 1 through f1172), S13 and S14 (no ward is built), and S15 (no lit ward frames before F_CUT 1895; the final flare after F_CUT uses its own envelope). One side effect: the softer curve makes every flash about 1-2 frames shorter at low brightness, while the peaks stay the same. Only film/demonking.py was edited; I did not touch _wip_demonking.py. Stills are in build/stills/mfix_demonking_S11_*, mfix_demonking_S12_* and mfix_demonking_reg_*. The S11/S12 stills used whatever the other modules contained at the time, so differences outside the ward area (for example the fx finger flash) are not from this change."
+ },
+ {
+  "module": "castle",
+  "tasks": [
+   {
+    "id": "1",
+    "status": "done",
+    "evidence": "I changed only film/castle.py, in Mats._s16_terms plus the S16 block of build(). (1) Above the terminator the crack is multiplied by 1 + CRACK_SUN_K(2) * smoothstep(h-1, h+1, z). For h I used the sunband's own sloped terminator, which is wc_terminator_h at X=205, so the brightening lines up with where the gold actually starts. The shade cap CRACK_MAX 0.72 applies first, and the result is capped at CRACK_SUN_MAX 2.0 so it stays clear of #FFF3D6. (2) I removed the old lift-zone soft knee (CRACK_CAP_K, CRACK_CAP_MAX, CRACK_LIFT_Z). It had been compressing the head below its shade level, and it is not needed now that render.py CAP_LIFT leaves the vk_crack AOV out. (3) Above the terminator the crack colour blends to CRACK_SUN_COL #FFC000 (linear 1, 0.53, 0), which the OCIO chain shows as a hotter, paler gold than the ribs. (4) Above the terminator the trail never drops below CRACK_SUN_FLOOR 0.75 after the head passes (in shade it falls to 0.5), so the lines stay lit. (5) Holding the cage hit was the reviewer's extra ask. The head now parks at the spire top (CRACK_TOP z380, where the stone ends) from clock.S16_CAGE_HIT f2065, and a new keyed node CrackHold holds its glow for 24 frames, then eases it to 0.6 over 16. Verified with final-quality full-res stills: build/stills/mfix_castle_S16a_* (15 frames), S16b_* (2030, 2042, 2048, 2055, 2065, 2070, 2090, 2100) and S16c_* (consecutive 2040-2045 and 2063-2068, plus 2089, 2096, 2104). Sheets are in build/review/mfix_castle/: S16_old_vs_new.png (top row old build/frames, bottom row new, at 2030/2041/2055/2070/2090), consec_cross.png, consec_cage.png and cmp_2070_1to1.png. Measured in the cap region x840-1080, y40-320: the brightest 10 crack pixels go from L165 at 2041 (in shade, same as before) to L219 #F6D7AA at 2042-2045, then 215 at 2048, 212 at 2055, 217 at 2064-65, 223 at 2066-2090 (parked head, max #F7DEC0) and 218 at 2100. Before the change they were about 180 and lilac or orange #D1AEA7. The forbidden #FFF3D6 is L243. Median crack-line pixels above the terminator are now #CCA06A-#CFA26F (L165-168) over cap that read L96-103 at those pixels, against old lines of #B27E50 (2055) fading to #956761 (2090, L112). There are about twice as many lit line pixels. Cap median #9E7342 (L121) is unchanged. Below the terminator nothing changed: 2030 and 2039 are pixel-identical to build/frames, and 2040-2041 differ only on the terminator rows. Consecutive frames show the head climbing smoothly at about 5 m per frame, brightening on the frame it crosses (2042), with no flicker. At 2063-2068 it reaches and parks at the spire top. Other castle shots: their code paths are untouched (everything new sits behind self.s16 or shot.id == 'S16'). I rendered one final-quality 50% still of each (S01 f100, S03 330, S07 900, S08 1040, S09 1080, S10 1260, S11 1400, S12 1560, S13 1668, S14 1800, S15 1915 as build/stills/mfix_castle_reg_*). Against build/frames the mean absolute difference is 1.2-3.1 (noise), except S07 at 24.9, where only the golem, smoke and beam differ (other modules' fixes). The castle is visually identical in every one (build/review/mfix_castle/reg_1.jpg, reg_2.jpg, reg_3.jpg)."
+   }
+  ],
+  "rerender_shots": [
+   "S16"
+  ],
+  "notes": "Only film/castle.py was edited. New constants: CRACK_SUN_K, CRACK_SUN_COL, CRACK_SUN_MAX, CRACK_SUN_FLOOR, CRACK_TOP, CRACK_HOLD. New helper: _crack_hold(f). The CrackHold node is keyed per frame on M_Basalt and M_BasaltRib, like CrackPop. The S16 build log now reads: \"x3 in the sun; head parks at z380 f2065, holds 24 frames\".\n\nCaveats:\n- AgX MHC cannot show a saturated #FFD27A or #FFE2A8 at these levels; I checked by inverting through tools/gradesim.py's OCIO chain. The crack in the sun therefore lands on the pale-gold side of that range (head about #F6D7AA-#F9DAAD, lines about #CCA06A-#CFA26F, hazed), not saturated gold. It is clearly brighter and yellower than the ribs (h about 37 deg vs 32, saturation about 31-47% vs 58%) and never reaches #FFF3D6.\n- Because the cap behind the crack is bright, a \"luma rise over the reference frame\" measure like the reviewer's crack.py still falls a little after the crossing (top-40 rise: 159 at 2041, 147 at 2048-2055, 132 at 2065+; it was 97 before). Absolute crack brightness rises at the crossing and holds through 2100.\n- The spire-flame size note from the review (static) was not touched.\n- tools/blend.py still rewrites build/<shot>.blend, so S01, S03 and S07-S16 .blend files were rebuilt from the current code of all modules by my verification runs.\n- Blender runs used: 14 (3 for S16, 11 regression). Scratch analysis scripts live only in the session scratchpad."
+ }
+]

@@ -1,0 +1,359 @@
+[
+ {
+  "owner": "integrator",
+  "tasks": [
+   {
+    "id": "I1",
+    "status": "done",
+    "evidence": "I kept the S03 camera from the earlier pass: (-270,-840,60)->(105,-110,22), 135 mm, 0.05 deg shake. tools/camproj.py puts rim theta 160-215 at x 0.06-0.76, all five golem heads at x 0.24-0.90, the drum base at (0.68,0.64), and the Southspur and every dish outside the frame. The reviewers' candidates each fail one check. (-250,-720,95): golem 5 is out of frame and the drum is cut above its base. (-560,-250,50): rim 160-180 and golem 5 are out of frame. (-487,-650,200): the drum is out and the spur and dishes are still in frame. Earlier --cam stills camI1_A/B/M1_f00380 show the same. Full-build fix_integrator_S03_f00289/340/384: the canyon rim curves across the frame and the Faded spill over it onto the plain. Five rocky golem heads are just over the rim at f289 and up to the shoulders by f384, with the drum and the violet gate as backdrop on the right. The mesa top no longer clips: max 232, clip 0% (r2 had 1.4-2% clip)."
+   },
+   {
+    "id": "I2",
+    "status": "partial",
+    "evidence": "tools/histo.py reports luma p1/p5/p50/p99/p99.9, max, black%, clip% and mean. tools/gradesim.py re-grades a still offline through Blender's OCIO AgX chain. The per-shot scene-linear CDL (GRADE table) sits after the vignette in render.build_compositor. Changes this round: the S01 G/B offsets were eased so the drum body is a cool violet-black #120C1A instead of red-black #17070A. S02 crane keys are now (70,-0.008,1.05) -> (105,-0.065,1.17): f250 p1 30 -> 15.9 and f288 p1 15 -> 6.5. _cdl keys now accept per-channel offsets. Luma p1/p99, r2 -> final: S01 123/167 -> 10.6/164; S03 78/233 -> 4.3/164; S05 58/142 -> 9/155; S09 13/222 -> 2.9/167 (sun-facing armour no longer clips, plaza p99.9 203, max 255); S11 10/150 -> 0/182; S12 41/170 -> 7.6/191; S14 16/137 -> 4.3/151 (p99.9 221, clip 0.05%: blade tip and relay only); S16 42/187 -> 7.8/119 (p99.9 171). S06 (keyed -0.5 -> +0.3 EV from local f30): f782 p1 3.1 -> 12.6 and black share 5.4% -> 0%; f830 black 9.1% -> 0% and the legs read. S15 flash f1924: ground median #FEF1DB and sky #FEF0D7, against a target of #FFF3D6 (r2 was lavender #C3BCE0). S10-S12 gold band: r2 #8D4713 (luma 82) -> #DAAD71 (luma 178) on S10, #D4A664 on S11, brighter than the lilac plaza (#B77A9F, luma 138). The p1 <= ~15 target is met on every key frame with lit content. The p99 >= ~215 target is not met on most frames. There the brightest 1% is a uniform dusk sky or haze, and AgX's shoulder leaves no grade room: S01 slope 1.4 -> 2.1 moved p99 only 163 -> 186 while p50 went 149 -> 173, and S05 needed slope 3 / power 2 for p99 207, which made p50 182. Highlights in those frames are the small sources: p99.9 and max reach 200-255 on the lantern, gate flame, blade and beams."
+   },
+   {
+    "id": "I3",
+    "status": "done",
+    "evidence": "HAZE S01 is capped at max 0.6 with tint (0.2,0.22,0.34); S16 at max 0.75 with tint (0.8,0.8,0.95). On fix_integrator_S01_f00100, the castle box (300,150)-(470,290) measures p1 2.3 and p50 23.6, against p1 120.6 and p50 131 on r2. The drum body is #120C1A (luma 15) against a sky of #9A8FAA (luma 147) and ground haze of #A28A85. Violet seams descend the ribs, the lantern and gate flame are lit at f144, and the army bars stay as a scale cue at the bottom. S16 f2041: dark castle with violet seams, a pale-gold sunlit cap and a golden crack. Exception: at S01 f1-39 the ribs render pure black (4.9% exact-zero pixels; f40 has 0). That comes from a NaN in castle's seam shader, not from the haze or the grade (see requests)."
+   },
+   {
+    "id": "I4",
+    "status": "done",
+    "evidence": "render.finish adds WLD_Mesa (the only mesa object in world.py) as an EXCLUDE receiver to castle's existing VK_GateKeyExclude collection; the collection is extended, not replaced. The mesa gets a mesa-only, shadowless fill RND_MesaGateGlow at (205,0,45) with the key's keyed flicker (log: 'fill 273 kW peak'). S09 f1195 mesa strip box (450,170)-(600,188): p99 176 (0.69 display), mean #A05D3F, a warm glow at the drum foot. The S09 r2 still clipped (255, 2% clip). S15 f1912 strip box (440,200)-(640,214): p99 185, clip 0% (r2: 247, 3.9% clip). S03 and S08 show the strip under the drum as a tan or orange band, not white."
+   },
+   {
+    "id": "I5",
+    "status": "done",
+    "evidence": "Full-build stills, a5_* and fix_integrator_*. S01 f1/100/144: finial and lantern inside the top edge, army bars inside the bottom edge in every frame. S02 f145/195: camera behind Ria. At f195 (crop) her raised blade points into the sun disc, tip touching it, and the crane ends on the shield block at f288. S05: camproj puts the contact at (0.56,0.83) at f529 and the cavalry impact at (0.51,0.30) at f625. The stills show the burnt-path end and the contact line in frame and cavalry columns at the top. S08: all four walk away through the frame at f961/985, and f1056 holds the drum, ribs and lantern cage. S09 f1057/1128/1195: Siel, Ine, Ria and Gorvan at x 0.10-0.55 and the King at x 0.83 in front of the gate, unblocked. S10 f1201/1260/1320: top-down gold band with black fingers, the King, and the violet strip on the bridge deck at the right. S11 f1512: 4x crop shows the black finger lines running into the King's hem (camproj puts tip and hem at the same pixel). The figures are small (Ria ~15 px at 40%). S12 f1513/1560/1608: King's feet projected at y 0.92-0.93 (inside) and three horizon golems fully inside the top. S14: shield (0.53,0.75), lens (0.44,0.48) and tip (0.38,0.32) all in frame, tip in the upper third. No keys needed changing."
+   },
+   {
+    "id": "I6",
+    "status": "done",
+    "evidence": "With demonking's DK_ShadowProxy in, S13 f1668 figure fronts measure Ria chest #0C0301 (luma 5), Gorvan #060311 (5), Siel #0A0202 (4) and Ine #0D050D (7). The sky behind them is #CE7E42 (luma 139), so the ratio is about 0.04-0.05, under the 0.1 target. r2 had Ria's chest at #836CC3 (luma 120). Only the sun rim and the blade edge are bright. Fast GI stays on: NO_FAST_GI is empty, and the earlier A/B showed no difference."
+   }
+  ],
+  "summary": "All six tasks are checked on full-build stills. I1, I3, I4, I5 and I6 are met, apart from a castle shader bug (NaN) that blacks out the S01 ribs at f1-39. I2 is partial: the black point is in, but p99 >= 215 is not reached on frames whose brightest area is dusk sky or haze. This round was a resume. The earlier integrator pass had already set the S03 camera, the per-shot grade, the haze caps, the mesa light-link and the camera fixes, and other fixers changed their modules since. So I first rendered every shot (tag a5) and measured it.\n\nChanges this round, all in film/render.py:\n- **S01 grade:** the green and blue offsets were eased so the drum is a cool violet-black (#120C1A) that keeps some 4.4 km air, instead of red-black.\n- **S02 crane:** a deeper grade key from local f105 gives the late crane frames a black point (f250 p1 30 -> 15.9, f288 15 -> 6.5).\n- **_cdl:** grade keys now accept per-channel offsets.\n\nshots.py and cameras.py are unchanged; every listed camera passes on the full-build stills. 34 Blender runs, with long waits for a GPU slot.\n\nFinal stills are build/stills/fix_integrator_<shot>_f<frame>.png for all 16 shots; S01 was re-rendered at f1/40/100/144 after the last edit. Contact sheet: build\\review\\fix_integrator.jpg. New helper scripts are in the scratchpad (scratchpad\\integ2\\region.py: median colour of a box), not in tools/.",
+  "requests": [
+   "castle: M_Seam returns NaN while wc_seam_z = 10000 (S01 f1-39, before the lantern lights). tip = on * exp(dz / -7) with dz = pz - 10000 gives exp(+1386) = inf, and 0 * inf = NaN. That leaves 4.9% exact-zero pixels: the ribs go pure black and skip the compositor haze (fix_integrator_S01_f00001 against f00040, which has 0). Fix: use exp(-max(dz, 0) / 7), or clamp dz before the exp.",
+   "castle: the S16 sunlit cap (z > 258), the S16 key highlight, dimmed between my 00:5x and 01:4x renders. The cap box (300,60)-(470,110) median went #B48A5E -> #AC8250 and p99 203 -> 177; the frame's p99.9 went 200 -> 171. Please keep the sunband reading near BIBLE #F2B35B. A stronger compositor CAP_LIFT starts to approach the reserved white-gold.",
+   "world: if the next review keeps p99 >= 215 as a hard gate for the dusk wides (S01, S03, S05, S16), the brightest 1% of those frames is the sky or horizon haze, so it has to come from a brighter east horizon or Belt of Venus in W_Sky. The scene-linear grade cannot do it without lifting the whole sky: AgX's shoulder moved S01 p99 only 163 -> 186 while the median went 149 -> 173.",
+   "characters: in S13 f1668 Gorvan's mirror shield shows violet sparkle inside the silhouette (shield box p95 193 against a body median of 9). Rougher armour or shield in S13 (roughness >= 0.45, as reviewers suggested), or a check at final samples.",
+   "armies/fx: in S05 the camera has the contact (0.56,0.83) at f529 and the cavalry impact (-330,260) at (0.51,0.30) at f625 in frame, but the wedge still reads as thin columns with no impact dust at that point."
+  ],
+  "known_issues": [
+   "I2 p99 >= ~215 is not met on most key frames (S01 164, S03 164, S05 148-155, S08 151-172, S09 163-167, S10 186, S11 182, S12 191, S14 151, S16 119). In these frames the brightest 1% is uniform dusk sky, haze or the gold band, which sits at BIBLE #F2B35B (luma ~186), and AgX's shoulder leaves no grade room. Highlights are present as p99.9/max of 200-255 on the lantern, gate flame, blade, beams and flash. p1 <= ~15 is met on every key frame except S01 f1-39 (NaN, castle) and S02 f250 (15.9).",
+   "S01 f1-39: the ribs are pure black because of a NaN in castle's M_Seam. It is not fixable from the integrator's files; see requests.",
+   "S11 f1512: the touch is correct by projection and visible in a 4x crop, but at full frame the party is about 15 px tall at the left edge (28 mm, 37 deg down), so the contact is a small detail.",
+   "S15 f1912 has 9.4% of pixels below luma 4: the act-V castle silhouette (r2 had 8.6%). I left it as intended darkness.",
+   "S13 has 8.5% of pixels below luma 4: the intended party silhouettes.",
+   "S16's cap highlight dropped after castle's latest emission changes (frame p99.9 171)."
+  ],
+  "review_sheet": "build\\review\\fix_integrator.jpg"
+ },
+ {
+  "owner": "world",
+  "tasks": [
+   {
+    "id": "W1",
+    "status": "done",
+    "evidence": "film/world.py SUN_ANGLE_SHOT keys WLD_Sun.angle to 0.12 deg for S09-S12 (light angle only). Every other shot keeps clock.SUN_ANGLE_DEG 0.53, and the W_Sky disc stays at clock.SUN_R 0.265 deg. The shadow filter radius is 0.25 and jitter overblur 2.0 in those shots. The logs read 'sun angle 0.120 deg (penumbra 0.10 m at 48.3 m, umbra of a 0.35 m body to 167 m)'. Full-build stills were measured with a numpy probe through the shot camera projection. S10 f1260 (fix_world_S10_f01260.png): Ria's finger at Y=0 has luma <=14 from X 2 to X 44, 133 at X 45, and the band beside it is ~180. So it is dark to its tip at ~X 44.5, and it is the longest finger. The 100% still fix_world_S10full_f01260.png puts the tip at X~45.0. The other tips are well short: Siel ~X 38.5, kneeling Gorvan ~X 39.5, Ine ~X 29. S11 f1420 (fix_world_S11_f01420.png), row 177: Ria's finger is dark (<=16) to px 664, the ground is lit (63-107) from px 665 to 671, and the cloak hem starts at px 672. That is a visible gap of ~0.6 m at 10.6 px/m. S11 f1512 (fix_world_S11_f01512.png): dark (<=19) to px 669, then 71 at px 670, then the cloak, so it touches within 1 px. At 100% (fix_world_S11full_f01490/f01512.png, 26.6 px/m): f1490 still shows a lit 8 px (~0.3 m) gap, and at f1512 the gap is down to ~3 partly lit px, which reads as touching. So the touch lands on the contact frame. At f1512 the other dark tips end at Siel ~X 48.6-50, Ine ~X 46, Gorvan ~X 39.5, all short of the hem at X 54."
+   },
+   {
+    "id": "W2",
+    "status": "done",
+    "evidence": "M_WLD_Paving is a flat shader only, with no geometric relief. Stones mix PAVE_WARM #C6B797 and PAVE_COOL #BEB6A7 with a per-stone value spread of 0.11, plus a few darker old stones and salt-crusted stones. A 4 cm grime line marks the joints (JW_D 0.02, gain 1.6). Wind-laid salt drift tongues blow along +X, and each stone has a shading-normal tilt of up to 0.22 deg. Measured on the final stills: in S10 f1260 the gold band averages #DAAE72 (hue 34.5, sat 0.47, luma 180). The fire-lit paving averages #B77BA0 (luma 139); its luma s.d. per region is 8.5-10, against ~4.5 in r2. The fingers read luma 0-2. In S11 f1420 and f1512 the band is #D5A766 (hue 35, sat 0.52, luma 172), the fire-lit paving #B2719A (luma 131), and the fingers 0. In r2 the S10 band was #954E27 at luma 91, darker than the lilac plaza at 121. Now the band is the brightest of the three, about 1.3x the fire-lit stone, and the fingers stay black. Crops at 40% and 100% (S10 full, S11 near plaza) show hex stones with visible joints, per-stone value and hue variation, and white salt drifts. The long shadows stay clean edged, with no stepping."
+   },
+   {
+    "id": "W3",
+    "status": "done",
+    "evidence": "HAZE_GLOW_ACT = {'I': 0.25, 'II': 0.25}; acts III-V keep 0.45. A new log line confirms it in the build logs, e.g. S01 'fog box: k 1.0, haze glow 0.25 x horizon #FDDBD8 (act I)', and the same 0.25 for S03 and S05 (act II). A/B on S01 f100 at glow 0.25 (fix_world_S01_f00100.png) against 0.45 (wtest_S01glow45_f00100.png): whole-frame luma p1 13 vs 39 and median 150 vs 157. Over the castle region the median is 55 vs 75. So the veil is lifted and the sky is kept. All three frames still have atmosphere. S01 f100 has a lavender-to-peach sky over a hazed plain strip. S03 f340 shows the far plain fading into a warm haze and the castle in aerial perspective, with p1 4 and p50 117. S05 f625 shows the plain fading with distance. None of them is black or flat grey."
+   }
+  ],
+  "summary": "I checked all three world fixes on full builds against the current work of the other fixers, and each one meets its target. Most of the code was already in film/world.py from an earlier, interrupted run of this same task (version w3). In this run I added a log line for the haze glow, copied world.py over film/_wip_world.py (they are now byte-identical, and world.py parses), and did all the measuring.\n\n- **W1, sun angle:** WLD_Sun.angle is 0.12 deg in S09-S12. The sky disc stays at 0.265 deg, and every other shot keeps 0.53 deg.\n  - S10 f1260: Ria's finger is the longest and stays dark to about X 44.5-45.\n  - S11: at f1420 her tip is about 0.6 m short of the hem; at f1512 it touches. At 100% scale, f1490 still shows a 0.3 m lit gap.\n  - Siel's, Ine's and the kneeling Gorvan's tips all end 4-15 m short of the hem.\n- **W2, plaza:** the gold band now reads gold, not brown, and is the brightest of the three: band luma 172-180, fire-lit stone 131-139, fingers 0-2. In r2 the band (luma 91) was darker than the plaza (121). The paving shows hex stones, joints, per-stone variation and salt drifts, with no geometric relief.\n- **W3, haze:** the fog-box glow is 0.25 in acts I and II. On S01 f100 this drops luma p1 from 39 to 13. S01, S03 and S05 all still show atmosphere: none is black or flat grey.\n\nFor the regression check I rendered one full-build still per shot (S01-S16, plus S11 f1512) after my last change and looked at each. I found no world problems.\n\nI used 24 Blender runs. The contact sheet is build\\review\\fix_world.jpg. Its tiles are stretched to 16:9, which is how tools/sheet.py lays them out.\n\nMain stills, all in build\\stills:\n- fix_world_S10_f01260.png\n- fix_world_S10full_f01260.png\n- fix_world_S11_f01420.png\n- fix_world_S11_f01512.png\n- fix_world_S11full_f01490.png\n- fix_world_S11full_f01512.png\n- wtest_S01glow45_f00100.png (the haze A/B)",
+  "requests": [
+   "Integrator (BIBLE / CONTRACT note): add the deliberate departure from §2.5 and §9. WLD_Sun.angle is 0.12 deg in S09-S12 so the fingers stay black to their tips; the visible sun disc keeps its 0.265 deg radius, and every other shot keeps 0.53 deg. The rule lives in film/world.py SUN_ANGLE_SHOT, and I cannot edit BIBLE.md.",
+   "Integrator: the band's displayed colour comes mostly from render.py HUE_LIFT, which takes the luminance and multiplies it by a tint. Before the grade, a 2100-2300 K sun on cream stone is orange-brown in linear light whatever the albedo, so the world albedo only sets how bright the band is. The band now measures #DAAE72 (S10) and #D5A766 (S11) at saturation 0.47-0.52. To get closer to BIBLE #F2B35B (saturation 0.62), raise saturation in the grade rather than changing the albedo, since lifting luminance further pales it toward #DEB47B.",
+   "Characters: RIA_ShadowCap sets Ria's geometric shadow tip at X 55.88 at f1512, which is 1.9 m past the hem. Her visible dark tip lands on the hem only because the shadow map trims about 1.8 m off it at the current sun angle (0.12 deg), filter (0.25) and shadow resolution. If either side changes those, or renders S11 at a different scale or quality, check the f1490 gap and the f1512 touch again."
+  ],
+  "known_issues": [
+   "S11 f1420/f1512: the edges of the gold band (the King's fire-shadow edge) show a ragged orange speckle. It comes from the shadows cast by the King's cloak and scales in the gate-fire light, not from the paving shader. It is minor, and it belongs to demonking.",
+   "S03 f340: past about 1 km the plain is a flat, featureless haze band, and there is a soft step at the horizon where the land is about 15% darker than the sky just above it (aerial-perspective gain 0.85). It looks plausible for act II's dusty air, but the frame is not graded crisp.",
+   "S08 f1010: the plaza lit by the gate fire still reads as a smooth lilac plane at mid distance. From that low, grazing camera the hex joints are smaller than a pixel. S10, S11, S12 and S15 resolve the paving clearly.",
+   "In the S10 top-down view at 40% scale a finger is only 1-2 px wide, so the tip lengths I measured carry about ±0.3 m of uncertainty. The 100% stills agree with the 40% ones to within 0.5 m."
+  ],
+  "review_sheet": "build\\review\\fix_world.jpg"
+ },
+ {
+  "owner": "castle",
+  "tasks": [
+   {
+    "id": "C1",
+    "status": "done",
+    "evidence": "The clamp was already in the code from the earlier pass and I kept it: castle.py _s16_terms uses cz = max(wc_crack_z, -50) and MINIMUM(pz-cz, 0) before EXPONENT, so there is no inf*0 = NaN. Final full-build stills fix_castle_S16_f01975/f01985/f02041 (plus f2000/2065/2090) show the rib cap above z~258 gold in every frame. Measured with a numpy diff against f1985, the cap region is identical from f1985 to f2090; only the crack lines change. f1975 sits inside the integrator's fade-in (about -5.5 EV), so it is near black, but its cap pixels already have the gold hue (R:G:B 1 : 0.41 : 0.03). The cap does not pop on mid-shot."
+   },
+   {
+    "id": "C2",
+    "status": "done",
+    "evidence": "_stone now has streak vector (0.25,0.25,0.12) and tone weights 0.15/0.10. Voussoir joints run every 7 m on each rib (a 0.3 m dark groove from the rib-length UV, plus a geometry V-notch per joint) and the drum has darker bed-joint coursing. This session I also changed the basalt from #121517 to #0F141E (cooler blue-grey, about 20% lower luminance). I cut Specular IOR Level from 0.08 to 0.03: at F0 ~0.6% the sheen equalled the ~0.5% albedo and carried the 2,400 K sun's orange whatever the albedo, so changing the albedo alone moved the S08 drum by only 3%. Rib edge wear went from 0.3 to 0.08 and rib salt from 0.3 to 0.12 (both had drawn lit stripes and glitter along every rib). Measured drum means, r2 then final: S07 f896 #A06451 -> #48313A, buttress #9B6764 -> #4B343C; S07 f870 #9F6252 -> #47313D. S08 f1050 drum went from #692F2D (at the start of this session) to #5D292F and the left rib from #5B2510 to #491B12. The S09 f1150 drum reads as dark stacked blocks (box mean #3D2213). In S07 and S09 the castle reads as dark basalt masonry with visible coursing and voussoir joints; the S08 residual is in known_issues."
+   },
+   {
+    "id": "C3",
+    "status": "done",
+    "evidence": "The previous pass already had one Voronoi octave at 24 m cells (the 3.8 m term dropped), thinner lines, needles and sky bridges at x0.2, and the main crack lanes only on the 2 west ribs nearest the gate axis plus the drum and spire. This session I reworked the levels: gain 0.32, head tip 1.0, trail 0.5 + 0.5*exp(dz/30), halo 1.8. The pop is x1.35 for about 0.5 s (gaussian, sigma 6 frames, keyed at f2041.1, where the head meets h) and widens the halo from 6 m to 14 m. Crack emission is hard-capped at 0.72 below z 250. Inside render.py's CAP_LIFT zone (z 250-262) it is boosted and soft-kneed to at most 0.42, so the crack shows as a whiter-gold line over the cap. The S16 bronze sunband went from CAP_GAIN*0.35 to *0.15; the lantern cage bars had read #EED8C2. Final measurements isolate the crack by diffing against f1985. f2000: head beside the gate, brightest #BC9266. f2041: pop at the terminator, max #D3AD86 (B 134); at the start of this session it was #EBCFB5. f2050 (WIP): crack inside the cap up to #DEC1A3 against a cap median of about #A57758. f2065/f2090: crack lines in the cap #AF826B-#B3846E against the cap stone. At f2065 the brightest changed pixel is #E6CCB2 at the cage bottom, probably the thrashing lantern flame lighting the cage rather than the crack. The S16 frame's brightest pixel is luma 214 (B 188, the cap/crown), and no pixel reaches #FFF3D6. The fairy-light web is gone: thin gold lines climb two ribs, with short branches at the gate."
+   },
+   {
+    "id": "C4",
+    "status": "done",
+    "evidence": "Kept from the previous pass and verified. needle_rings has no galleries and no hex-pyramid cap; the towers taper (0.70H,0.80) -> (0.92H,0.20) -> (H,0). There is an open 6-bar bronze hex ring at 0.75H with a violet seam band, and the sky bridges land below 0.64H. Final stills S07 f870, S08 f1050 and S16 f2041 all show the seven towers as tall tapered needles with string courses and slits; none reads as a turret with a gallery or cap."
+   },
+   {
+    "id": "C5",
+    "status": "done",
+    "evidence": "M_Seam is at x0.5 with base #6A3BD1 and a soft across-groove falloff. Flame cards use a #8A5CFF/#9B6BFF body; only the top ~8% of heat goes to #E6D6FF. S03 seam gain is 3.5 (x0.5) and S03 gate flame 3.0. This session I lowered the S01 gate flame from 4 to 2.8 and the S01 gate seam from 8 to 6; at f140 the gate had read #E3E0FF. Final measurements: S01 f140 violet p90 #8B81A0, p99 #A097DF, 26 pale-lavender px (r2: p50 #BFB2E0, 1846 px). S03 f340 p90 #9378B4, max #A78DBE, 0 pale px (r2: 9799 px). S16 seams max #7F6DC9. The S15 gate went from #EAE7FD (r2) to #B8B0EB. Seams read as saturated violet grooves in S01, S03, S07 and S16, not white neon."
+   },
+   {
+    "id": "C6",
+    "status": "done",
+    "evidence": "_gate_card_level: the cards fall from full at S09 local f12 to embers by f30. They stay at GATE_EMBER 0.06 x (0.75..1.25), at most 7.5%, until local f120, then relight with clock.gate_fire_level over local f120-144. _key_gate_suck slides the cards into the tunnel and shrinks them. The key light follows clock.gate_fire_level, which is 0 over local 36-120, and the interior lights drop to 4%. Final full-build gate-arch box, mean luma: f1080 50.5 (fading), f1120 28.2 (dark maroon arch #2F1713, small ember), f1150 28.6 (dark arch while the fx stream reaches the King), f1195 63.2 (relit violet #4C3673)."
+   }
+  ],
+  "summary": "I fixed the castle in film/castle.py, with film/_wip_castle.py kept byte-identical. Most of C1-C6 was already in the code from the earlier castle fixer's unfinished run (no contact sheet existed). I checked each task with full builds and changed what still failed on screen.\n\n- **C1 (S16 cap pops on):** fixed. The NaN clamp was already in place; the gold cap is the same from f1975 to f2090.\n- **C2 (castle reads as wood/terracotta):** done with a remaining issue in S08. The basalt is darker and cooler (#0F141E), the specular is lower, and the rib edge stripes and glitter are reduced. The drum went from #A06451 (r2) to #48313A in S07 and reads as dark stone blocks in S07 and S09. S08 is still warm red-brown, mostly because of the S08 grade (see requests).\n- **C3 (S16 cracks):** done. The crack levels were rebalanced and clamped. The brightest crack is #D3AD86 at the f2041 terminator pop (it was #EBCFB5). The fairy-light web is gone, and inside the cap the crack shows as a paler gold line.\n- **C4 (needle towers):** verified as needles in S07, S08 and S16.\n- **C5 (neon seams and flames):** lowered the S01 gate flame and gate seam; seams now read violet in S01, S03 and S16, and pale pixels are nearly gone.\n- **C6 (S09 gate fire):** verified. The gate is a dark arch with embers (at most 7.5%) between f1087 and f1177, then relights.\n\nI made 22 Blender runs. Final full-build stills cover every shot that builds the castle (S01, S03, S07-S16), and none shows a regression from my changes.",
+  "requests": [
+   "integrator (render.py): CAP_LIFT in S16 re-tints the crack along with the cap, so inside the cap the crack can only show as a paler, whiter gold. Please multiply the CAP_LIFT mask by (1 - vk_crack); castle.py already registers and writes that AOV. Once that is in, I will set CRACK_CAP_K to about 2.6 and CRACK_CAP_MAX to about 0.9 in castle.py so the crack keeps its own gold in the cap. Separately, the brightest point in S16 is the lifted stone collar under the spire, #EBD3BC (luma 214). If you want more margin from #FFF3D6, lower the lift from 2.3 to about 2.0.",
+   "integrator (render.py GRADE S08): the end key (offset -0.05, slope 1.25 from local f75) pushes the dark sunlit basalt to saturated red-brown. Inverted through the OCIO chain, the drum is pre-grade linear (0.21, 0.091, 0.096) and post-grade (0.15, 0.045, 0.050). The material change moved it only from #692F2D to #5D292F. An offset of about -0.02 at that key would let the darker, cooler basalt read grey-brown instead of terracotta.",
+   "integrator/demonking (not caused by castle changes): in fix_castle_S13_f01668, Gorvan's shield is speckled violet, so it is still lit through the King's head-and-collar cage. This is the r2 S13 issue and is outside my files."
+  ],
+  "known_issues": [
+   "The sunlit stone in S08 (2,400 K sun plus the S08 grade) is still a warm red-brown: drum #5D292F, ribs #491B12-#5B2D2B. S07 and S09 read as dark basalt.",
+   "Inside the S16 cap the crack is a thin (about 1 px at 40%) whiter-gold line, at most #DEC1A3, over the #A57758 cap. It is distinct but subtle, because render.py's CAP_LIFT re-tints it; at full resolution the lines cover more pixels and are clamped by CRACK_MAX / CRACK_CAP_MAX.",
+   "f1975 falls inside render.py's S16 fade-in (about -5.5 EV), so the cap is near black there, though already gold in hue (R:G:B 1 : 0.41 : 0.03).",
+   "S01 f140: the gate core still has about 26 px of pale lavender (#D9D5FB). This is the allowed small #E6D6FF-style core, down from 1846 px in r2.",
+   "The stills are draft quality: 16 samples, 40% scale."
+  ],
+  "review_sheet": "build\\review\\fix_castle.jpg"
+ },
+ {
+  "owner": "armies",
+  "tasks": [
+   {
+    "id": "A1",
+    "status": "done",
+    "evidence": "Final full-build stills fix_armies_S07_f00870/f00896/f00955. G1 is now built from angular fractured blocks: convex hulls of points on a jittered box, flat faces, 0.1 m bevel, flat shading. The torso is hunched 15 deg (GOLEM_HUNCH) and the arms hang low. Stone albedo is charcoal (#0A0B12-#11131F, roughness 0.86-0.9), salt crust on up faces, violet seams at emission 2.6 x vein. Pixel samples at the same points of f870, r2 vs now: (151,86,9) -> (36,14,0); (154,90,35) -> (34,13,0); (110,63,53) -> (73,40,0); (148,110,104) -> (39,16,1). It reads as dark rock with violet seams, not tan clay. New this round: seam emission fades with camera distance (x1 up to 150 m, x0.4 beyond 375 m), so far golems stay charcoal and no longer average to violet. Checks: fix_armies_S05_f00529 crop shows hunched dark stone figures with long arms and long shadows, no chest lamp (far heart core 0.15). In fix_armies_S03_f00340 and S04_f00430 the golems read as dark rock masses with a few violet seams."
+   },
+   {
+    "id": "A2",
+    "status": "partial",
+    "evidence": "Allies (code already in r3, verified): +-0.3 m position jitter, +-6 deg heading, +-4% height, per-soldier pose phase, bronze roughness 0.04, overhead tilt sets 10/12.7/15.3/18 deg. fix_armies_S02_f00270 (crane) shows many domes glinting white-gold. In the low hold (f170/f210) nothing glints: counting bright warm pixels in the shield band, the only hits (x 520-529) are Gorvan's shield edge. The physics rules it out. The camera looks into the sun from the east, so a mirror can only send the sun into it at grazing incidence (N.V about 0.05). From z=1.3 m the raised shields are seen from below, and the march shields face the camera with the sun behind them. I tested a grazing-compensated glint lobe; it added nothing visible and I reverted it. Faded: noise-masked mobs, +10% scale and 3-pose crossed silhouette impostors were already in place. This round (model v18) the S03 surge is tighter (about 75% of the body, sigma 2.6 s) and the pile at the rim is deeper (22-40 m shamble). Offline density at T=362 s: 1,902 Faded in the 0-40 m band beyond the rim vs 613 in the 40-120 m band, about 6x per metre. fix_armies_S04_f00430 shows clustered streams. fix_armies_S05_f00529/f00625 (closer orbit) shows mobs and lanes; the rear thins out."
+   },
+   {
+    "id": "A3",
+    "status": "done",
+    "evidence": "G1 rubble is a field of 844 angular pieces, top 1.11 m above the ground. Two patches, centres (-30.5, +32.75) and (-30.5, -32.75), half extents (15.5, 7.25): x -46..-15, |y| 25.5..40.0. Piece centroids (-30.0, 32.6) and (-30.5, -32.8). Build log: 'S12 shadow tips end at x <= 9.9'. Offline maximum shadow lengths: S12 34.9 m, S11 34.3 m, S10 30.9 m, S08 23.3 m. fix_armies_S12_f01540/f01595 show two low dark rubble patches with short violet shadows ending well short of the King; the old 150 m plaza-crossing bands are gone. The long diagonal violet line at top-left is the shadow of standing 18 m golem G2/G3 at |y| 80-170, physically correct and outside the plaza. fix_armies_S08_f00970: the east end of the north field sits low at the left edge. In S07, boulders fly ballistically from the burst at f955 to shatter points inside the patches (lands about 1.9 s later, after the cut)."
+   },
+   {
+    "id": "A4",
+    "status": "done",
+    "evidence": "Far cards in act V glow cream 0.15 (allies) and violet 0.45 (Faded). fix_armies_S16_f02041: by projection the armies sit at y about 291 px, and rows 289-292 are a band of (89-99, 53-65, 102-120) against (60-67, 27-29, 54-58) above and below. That is a violet line with cream dashes along the horizon, plus the standing golem silhouettes. The two halted masses read as a faint band and no longer vanish."
+   },
+   {
+    "id": "A5",
+    "status": "done",
+    "evidence": "Rendered with the integrator's S03 camera now in shots.py, (-270,-840,60) -> (105,-110,22) at 135 mm: fix_armies_S03_f00300/f00340/f00380. The rim is lined with a dense dark band of Faded hauling over the lip, and a speckled flood thins toward the camera. Golem heads now come over the rim 2 s earlier (t_head 353.5-356), so at f340 G1 and G2 have stepped onto the rim and G3-G5 are risen past the chest. At f380 all five stand clearly above the rim against the canyon wall and drum, as dark rock bodies with violet seams."
+   }
+  ],
+  "summary": "The armies fixes are in film\\armies.py; film\\_wip_armies.py is an identical copy. The crowd model went from v17 to v18, so new caches are build/cache/armies/model_v18_* and <shot>_v18.npz.\n\nChanges this round:\n- **G1 (S07):** reads as dark charcoal fractured blocks with violet seams, no longer tan clay.\n- **Far golems:** seam emission fades with camera distance, so in S03-S05 and S12 they read as hunched dark stone instead of violet robots.\n- **S03 golems:** heads come over the rim 2 s earlier, so all five clearly rise above the rim at m=18.\n- **S03 spill:** the Faded surge is tighter and piles deeper at the lip, so the rim carries a dense band about 6x the density behind it.\n- **Ash heaps:** the 0.2 m boxes around each heap, which read as sugar cubes in S08's foreground, are now slumped ash clumps.\n\nAlready in the previous builder's code and verified here: the low 1.2 m rubble field, the ally jitter and shield tilt sets, the Faded silhouette impostors, and the act V far-card glow.\n\nNot met: no shield glints reach S02's low hold (f170/f210). The camera looks into the sun, so glints are only geometrically possible from the crane-up. The crane frames (f270) do show them.\n\nFinal full-build stills, all looked at: S01 f72, S02 f170/210/270, S03 f300/340/380, S04 f430, S05 f529/625, S06 f780, S07 f870/896/955, S08 f970, S12 f1540/1595, S13 f1668, S16 f2041. No armies regressions. About 32 Blender runs in total.\n\nContact sheet: build\\review\\fix_armies.jpg.",
+  "requests": [
+   "Integrator (clock.py + BIBLE 2.2): replace GOLEM_DEBRIS lobes with the field that armies now builds: dict(x=-30.5, y=0.0, fields=((-30.5, 32.75), (-30.5, -32.75)), half=(15.5, 7.25), h=1.2), i.e. x -46..-15, |y| 25.5..40.0, top <= 1.11 m. Drop lobes/lobe_h. S12 sun shadows end at x <= 9.9 (<= 35 m). Footprint centroids are (-30.0, 32.6) and (-30.5, -32.8).",
+   "Integrator (shots.py): add 'armies' to the mods of S09, S10 and S11 (and S14/S15 if wanted) so R4 traces stay consistent with S08/S12. Concretely: 34 ash heaps lie inside S10's key-image frame at x -19..-12 on the burnt path. The north rubble field's east end and its shadows fall near the top-left of S11's frame. The far halted crowds are also missing. Armies caches for S09/S10/S11/S14/S15 already exist and the module builds in about 5-10 s per shot. I could not test it: main.py drops modules that are not in shot.mods even with --only, so --only armies stills of S10/S11 rendered world only.",
+   "Integrator (S02): the shield-glint beat can only happen in the crane-up, where the camera rises about 25-40 deg above the shield wall (2 x tilt + sun elevation). In the low hold (f145-211) the camera looks into the sun at the backs and undersides of the shields, so no mirror can send the sun into it except at grazing incidence. If glints should read earlier, start the crane sooner or hold less long on the sun axis.",
+   "fx (S13): the hexagonal white bokeh discs over the party at f1668 come from foreground particles (likely the drain motes between the camera and the focus plane). They also appear in the characters and demonking fixers' S13 stills, so they are not from armies; worth a look."
+  ],
+  "known_issues": [
+   "S02 low hold f170/f210: no shield glints (physically excluded by the camera-into-sun geometry); glints read from the crane, f250+.",
+   "S12: the standing golems G2/G3 at |y| 80-170 cast ~560 m sun shadows (18 m tall, e=1.82 deg) that show as long diagonal violet lines at the top-left of the frame. This is physically correct and outside the plaza, but they are large shapes.",
+   "S05: the rear of the Faded horde (beyond ~150 m behind the front) still reads sparse, because many agents are still arriving at that time; the front band and the mobs are dense.",
+   "S16: the two armies overlap along the line of sight from (-2300,-300), so they read as one faint violet band with cream dashes, not two separate masses.",
+   "G1's sun-facing faces read dark brown, not neutral charcoal, under the 2400-2700 K key and the S07 grade (lit faces about (73,40,0)). That is much darker than r2's tan, but warm.",
+   "S09-S11 still lack the rubble, heaps and far crowds until the integrator adds 'armies' to their mods (see requests)."
+  ],
+  "review_sheet": "build\\review\\fix_armies.jpg"
+ },
+ {
+  "owner": "characters",
+  "review_sheet": "build\\review\\fix_characters.jpg",
+  "summary": "I worked from the code the earlier characters fixer left. It already covered most tasks: the redesigned shield, glass lens, tabard, collar, ghosts, the pulse-keyed flicker and flinch, and the S02 low lens. I checked every task on full-build stills and fixed the problems those stills showed:\n(1) Dawnedge colour was uneven between shots. I added a per-shot gain on the gold fill only (BLADE_SHOT_K: S10-S12 0.6, S13 0.8, S14 1.25; the white phase is unchanged). S13 and S14 now read the same: tip ~(235,193,126), front ~(230,167,90), band ~(233,195,125), with no blade pixel above (255,215,150) before f1817.\n(2) In S09-S12 Ria now holds a level guard (tip about 0.75 m). The blade stays above render.py's floor gold-band lift (z < 0.6 m), which had turned it cream.\n(3) Gorvan kneels lower: helm top 1.36 m, down from 1.42 m.\n(4) His resting shield in S11/S12 now lies face down, and S12 metals are rougher. Face up, it threw the sun into S12's camera as a clipped white blob beside Ria.\n(5) In S13 the specular on leather, wood, plates and metal is lower, so Siel's staff no longer clips white (255,255,250 is now 221,130,68).\n(6) The S12 flinch is bigger: the blade snaps to a vertical guard, she recoils and raises her forearm.\n(7) The S02 draw is visible at f170: the blade arcs over her right side to the sun line by local 32.\n(8) Siel's robe folds are deeper (five pleats).\n_wip_characters.py is synced. Final stills for all 11 party shots are full builds rendered after the last change that touches them. About 31 Blender runs.",
+  "tasks": [
+   {
+    "id": "H1",
+    "status": "done",
+    "evidence": "Full build fix_characters_S11 f1420/f1512. Measured shadow tips (geometric) at f1512: RIA hood 54.01, plus the shadow cap 55.88 (visible ~54.1); SIE 51.98; INE bow 52.50; GOR helm 41.44. Gorvan kneels with helm top 1.358 m; the shield lies face down, top ~0.3 m. On the rendered rows (chr_tip ratio against the band): Ria's Y=0 finger stays dark into X 53-54 and meets the hem at f1512; at f1420 it is dark to ~53.5. Siel's Y=1.6 finger is dark to X 48 (ratio 0.70 at X 49, 0.8-0.96 to X 53). Gorvan's Y=-2.42 finger ends at X 39.1. Ine's Y=2.9 finger is dark to ~X 38, then only faint penumbra (0.54-0.75). No other finger is within 0.5 m of X=54. S12 f1513 keeps the same order."
+   },
+   {
+    "id": "H2",
+    "status": "partial",
+    "evidence": "Keys: grey cape flicker of 13 frames (~0.54 s) starting at round(clock.pulse_arrival_frame('RIA'))=1544. Each member's flinch starts at their own arrival (GOR 1545.3, INE 1546.2, SIE 1547.4). Close-camera check (fc2cam_S12, frames 1540/1546/1550/1560): the blade is in level guard at 1540-1546, vertical at 1550-1560, with recoil and the left forearm raised. In the full-build S12 stills at the shot camera (1540/1546/1556) Ria is ~10 px tall and backlit. The flinch shows only as a few gold pixels (diff 1540->1556 at (382,121-123) and (385,128)). The cape, which hangs on her back, cannot be seen from S12's camera, so the flicker is not readable there (see requests)."
+   },
+   {
+    "id": "H3",
+    "status": "done",
+    "evidence": "S13 f1668: tip (235,193,126), mid (233,184,115) to (230,168,92) at the front, band (227-233,192-195,117-125), hilt side dark (8,2,2); blade max (233,195,125). Before: (242,204,147), pale. S14 f1740: tip (233,187,119), front (238,178,113), band (237,199,134), hilt side (6,0,1); max (240,193,133). Before: tip (226,176,97), dimmer than S13. S14 f1817 (255,245-246,218-219) = #FFF3D6; f1865 white with the tip flare. S11 f1420 (40%): core (203,134,6) gold, edge pixels up to (235,199,155), blade ~8 px long. Unfilled part: metallic 0.1, roughness 0.8. Fill emission = calibrated AgX values x 2^-EV x BLADE_SHOT_K."
+   },
+   {
+    "id": "H4",
+    "status": "partial",
+    "evidence": "fix_characters_S02: at f170 the grey blade rises vertically above Ria's head (new draw arc over her right side). At f210 the blade is a dark diagonal from her hands to the sun disc, at 40 deg elevation and leaning 40 deg left so it reads as a diagonal from the on-axis camera. The 0.52 m gold star glint sits on the disc at (350,148). Siel's ring is a thin horizontal line at hip height (y~253), with no gold disc. At f230 the shots.py crane is already at z~8 m, and the party and blade are below the frame. Projected tip y: 160 at f210, 253 at f220, 368 at f225. So the glint is visible about f200-222 only."
+   },
+   {
+    "id": "H5",
+    "status": "done",
+    "evidence": "S09 f1150 (from behind): bronze only on helm and pauldrons; teal gambeson with mail bump reads teal-green, not lime; the shield's dark board back faces the camera, with no glint and no clipping. S07 f896: the bronze shield face carries warm sky reflection, no longer a black slab. S13 f1668: hex shield with boss and rim, 2.1 m, Gorvan beside it; no white clipping on Gorvan (max 248,166,120; was 255,255,255). Ria has a belted cream tabard; Siel has the high collar and now five deeper robe folds (0.07-0.11 m). Siel's staff no longer clips in S13 (221,130,68). Shield sky term is off in S13."
+   },
+   {
+    "id": "H6",
+    "status": "done",
+    "evidence": "S14 f1817/f1865: the lens reads as clear glass with a thin bronze ring; the sky and Ria's blade show through it (Transparent plus IOR-1.5 Fresnel glossy with the sky term). S06 f740/f782: the ring is carried at the trail, edge-on, as a thin vertical ellipse with its top at y~35 px, below the frame top. S08 f970: the ring is edge-on on her +Y side, a thin ellipse at upper left, not filling the frame."
+   },
+   {
+    "id": "H7",
+    "status": "done",
+    "evidence": "Log: S15 ghosts built from 33 Ria meshes, 18,421 verts x 41 frames (f1888-1928), lags 2/4/6, alpha 0.6/0.4/0.2, additive gold. f1912: three ghosts behind the black Ria silhouette, each with hood, cape and blade; brightest ghost pixel (240,199,170). f1919: three ghosts near the King. f1905: Ria and her ghosts are out of frame on the left (camera composition). Blade-to-clash distance at f1921 is 0.00 cm."
+   },
+   {
+    "id": "H8",
+    "status": "done",
+    "evidence": "S06 log: Ine's bow aim against clock.S06_FLARE is 0.00 deg at f778 (release) and f781. S14 log at f1840: tip error 0.00 cm, lens centre 0.00 cm, shield point 0.00 cm, normal error 0.000 deg, sun path clear. The look at f1740/1817/1865 was checked on the current shots.py camera (target still (1.6,0,2.05)). The anchors are world-space, so they do not depend on the camera."
+   }
+  ],
+  "requests": [
+   "integrator (clock.py): fx draws the S06 flare at its own fallback (-280,7,5.5), because clock.S06_FLARE (-272,12,18) projects above the S06 frame (y ~ -279 px at f782). Ine aims exactly at clock.S06_FLARE (0.00 deg), so the bow and the streak disagree by ~29 deg. Please move clock.S06_FLARE to an on-screen point (e.g. fx's fallback); characters follows it automatically.",
+   "integrator (shots.py S02): the crane starts at local 66 (f211). Ria's blade tip leaves the frame at ~f222, and at f230 the whole party is below frame. The tip glint runs f196-236 but is visible only to ~f222. Please hold the camera low until local ~85 if f230 must show the glint.",
+   "integrator (S12 framing): Ria is ~10 px tall at 40% (23 px at 100%) and backlit. Her half-cape hangs on her back, away from the camera behind the King, so the grey cape flicker (keys correct, f1544-1556) cannot read. Only a few gold pixels of the flinch read. Consider a closer S12 framing, or an insert from the party's west or north side.",
+   "integrator (render.py): BLADE_SHOT_K in characters.py compensates for the S10-S12 CDL slope 1.2 and the S10-S12 floor HUE_LIFT (Ria's blade is now held above z 0.6 m to stay outside it), plus S13's sun glow and S14's lens. If GRADE slopes or the S14 exposure change, tell characters so the blade gains can be retuned.",
+   "integrator (shots.py S14): the target is still (1.6,0,2.05), while the task names (1.6,0,2.3). The relay anchors are camera-independent (all 0.00 cm), so either works.",
+   "integrator (S15): at f1905 Ria (x ~ 20 m) is ~51 deg off the camera axis, outside the 37 deg half-FOV, so neither she nor her afterimages are in frame. They first appear around f1910."
+  ],
+  "known_issues": [
+   "S11 f1420 at 40%: the blade is ~8 px long. Its gold core reads (203,134,6), but 1-px fringe pixels next to it reach (235,199,155): blue 5 over the 150 guide, luminance below it.",
+   "S13: small sun-rim glints on Ria's quillon or glove, 1-2 px at (255,213,183). The shield face shows a noisy violet specular streak at 16 draft samples; this was the better of the two variants tried. The unfilled hilt side of the blade reads near-black because the party is in silhouette there, not mid-grey.",
+   "S12: a residual 1-px glint at Gorvan's face-down shield (250,223,193), down from a clipped white blob.",
+   "S10: Gorvan crouch-walks with the shield on edge (helm 1.70-1.72 m). He kneels at head ~1.36 m only in S11-S12, so the pose jumps across the S10/S11 cut. His S10 shadow tip stays behind Ria's (46.6 vs 49.3 m at f1320).",
+   "After the contact (S12), Siel's geometric head-shadow tip reaches X 52.7-53.0 (visible about 51). This only happens after the contact.",
+   "Ghosts read pale gold (240,199,170) rather than saturated gold.",
+   "The flinch now ends in a vertical blade, so in S12 the raised blade casts a faint penumbra line past the hem after f1550."
+  ]
+ },
+ {
+  "owner": "demonking",
+  "tasks": [
+   {
+    "id": "D1",
+    "status": "partial",
+    "evidence": "The shadow proxy itself works: a shadow-only sheet parented to DK_Rig_torso, light-linked so DK_HeadFire ignores it (blockers EXCLUDE). An A/B at S13 f1668 shows it is what darkens the party. With the proxy off (dkt_noproxy), Gorvan's front is (7,55,147) and his shield (180,120,177). With it on, in the final full build fix_demonking_S13_f01668, the front medians are Ria (7,1,1), Gorvan (4,3,16), Siel (8,1,1) and Ine (10,4,12.5), and the means are at most (21,11,18.5). That is under the (40,30,50) target, with only the gold rims and the blade bright. One problem is left. Gorvan's mirror shield still shows a violet streak in draft stills: median (25,6,16), p90 (198,144,194). I traced this to EEVEE's draft shadow tracing (6 steps), which lets some gate-fire light leak past the proxy. A slab-shaped proxy (dkt_slab) and turning off back-face culling (dkt_nocull) did not change it. A 1.6x wider proxy (dkt_wide) halved it. Raising the steps to 16 removed it completely: dkt_shqsteps gives shield mean (7.8,1.7,0.1), max (16,5,1). Raising resolution alone (dkt_shqres) did not help. Final quality already uses 16 steps for confrontation shots, so the final film will be pure silhouettes, but draft review stills will still show the streak (see requests). S10 f1260 full build: band columns at x=90-240 have 0 violet pixels between the band edges (gold about (220,176,118) with black fingers). S11 f1420 full build: the band around the party is solid gold (column probes at x=20-170), with no violet holes."
+   },
+   {
+    "id": "D2",
+    "status": "done",
+    "evidence": "DK_ClothFloor is a collision helper only: hide_render True, visible_camera/visible_shadow/diffuse/glossy/transmission/volume False, display WIRE, and it sits in KING_SIM, which has hide_render True. The log of every final build confirms this, e.g. still_S12_fix_demonking_S12.log: 'DK_ClothFloor (collision only): hide_render True, visible_camera False, visible_shadow False, in KING_SIM (hide_render True)'. The cloth caches still hit."
+   },
+   {
+    "id": "D3",
+    "status": "done",
+    "evidence": "This round's changes in film/demonking.py, on top of the earlier r3/r4 shape work: the collar ribs are 4.62 m across, flare 34 deg, leave a 0.44 m neck gap, and their blades are thicker (0.34 to 0.24 m, was 0.30 to 0.13). Arms are about 1.3x thicker and have iron forearm guards with violet rims (DK_Vambrace_R/L). The robe's front split now opens 1.2 m wide from the hips down (log: open over z 0.39-4.00). Its edge glow went from 0.45 to 0.12, so it no longer draws a glowing pointed-arch 'doorway'. The legs are a paler charred grey with dense vertical violet cracks, so they show in the split. The S12 arm raise is 98-100 deg (ARM_UP_DIR changed). Each slate scale now has one tone (0.82-1.18), and the fine strata stripes and bump that read as terry cloth are faint. Scales seen edge-on or from inside get no specular, sheen or rim glow, which removed the pale 'blade' on his left in S15: (205,199,249) to (25,18,69) at row 200. The S11 edge stripe went from (103,88,194) to (71,55,160). Ward colours are #8A5CFF/#9B6BFF with no white core. Full-build checks: S09 f1195 shows a bell outline with flared collar, lantern head, both arms outside the cloak with the left claw at mid-thigh, legs visible in the split, and the staff on +Y. S11 f1420 shows his arm reaching to the staff, the left hand at mid-thigh, legs in the split and the censer. In S12 f1580 the raised arm is a dark limb about 7 px thick that runs from the cloak edge at x≈348 to x≈377 against the gold band and plaza: about 29 px, 2.2 m at 0.076 m/px (target 1.5 m). Log: fist (54.56,4.06,5.40), 2.01 m outside the shoulder ring. In S12 f1540 the arms hang outside the cloak and the staff is held off the body. S15 f1880 shows a figure: collar, lantern head, arms, legs, and no pale blade. The proxy outline still covers the new collar outline: the tightest party ray margin is 0.93 m."
+   }
+  ],
+  "summary": "I edited only film\\demonking.py and copied it to film\\_wip_demonking.py. Most of D1 and D2 (the shadow proxy and the hidden collision floor) was already in the code from an earlier builder. I checked both with A/B renders and full-build stills.\n\nD1: the proxy is what darkens the party in S13. Party fronts in the final full build are well under the target. S10 and S11 have solid gold bands around the party. One thing is left: Gorvan's mirror shield still shows a violet streak in draft stills. I traced it to EEVEE's draft shadow tracing (6 steps); at 16 steps, the final setting, the streak is gone. D1 is partial until draft stills also use 16 steps (see requests).\n\nD2 is done. D3 is done (details per task).\n\nI ran about 38 Blender processes. Final full-build stills were rendered for every shot I affect (S09, S10, S11, S12 x2, S13, S14, S15) and none showed new errors. Contact sheet: build\\review\\fix_demonking.jpg. It also includes two S13 A/B stills: 16 shadow steps, and the proxy turned off.\n\nI left test-only switches in the module (DK_DEBUG_NOPROXY, DK_DEBUG_PROXYWIDEN, DK_DEBUG_SHQ, DK_DEBUG_NOSCALES, DK_DEBUG_HIDE), documented in its docstring. Film builds never set them.",
+  "requests": [
+   "integrator (render.py): so draft stills match the final for S13, use shadow_step_count 16 there too (for example, make S13 'sharp' in draft the way FINGER_SHOTS are). At the draft 6 steps the 12.5 MW VK_GateFire_Key leaks past the King's shadow proxy onto Gorvan's mirror shield: median (25,6,16), p90 (198,144,194). I measured at S13 f1668 that 16 steps removes it (dkt_shqsteps_S13: shield mean (7.8,1.7,0.1)) and that resolution scale 1.0 alone does not (dkt_shqres_S13). The final setting for confrontation shots already uses 16 steps. Alternative (castle): set use_shadow_jitter on VK_GateFire_Key in S13.",
+   "integrator (render.py, comment only): the I6 note says fast GI on/off gave identical S13 fronts. My FILM_FAST_GI=off A/B was also identical to the pixel. This is probably because S13 renders without raytracing, so use_fast_gi has no effect there. The light on the party was the gate key leaking through the cage (fixed by the proxy) plus the draft shadow-tracing leak above, not bounce light."
+  ],
+  "known_issues": [
+   "S13 in draft: Gorvan's mirror shield keeps a violet streak from the 6-step shadow tracing. It is gone at the final 16 steps (integrator request).",
+   "S12 from behind: the slate scales still read as a fine scaled or knit texture at 40% draft size. Each plate is now one tone and the fine strata are faint, but they do not clearly read as hard slate plates yet. A lavender band down the spine (median about (87,73,194)) is the gate fire on the back scales. It was (126,114,213) at specular 0.1, so I lowered specular to 0.05.",
+   "S09: the new paler legs are lit by the low sun and look a little like pale trousers inside the dark split. The arms keep the wick's horizontal fibre bands.",
+   "S14 (the King is off-frame): Gorvan and the lens rig stand near the edge of the fire-shadow band (y about -3), so they are partly lit violet. This is not in my task list. If S14 should also be silhouettes, the proxy can be widened there as it is for S13 (widen 1.32)."
+  ],
+  "review_sheet": "build\\review\\fix_demonking.jpg"
+ },
+ {
+  "owner": "fx",
+  "tasks": [
+   {
+    "id": "X1",
+    "status": "partial",
+    "evidence": "S13 f1668/f1720 (fix_fx_S13_*): the drain shows as a neutral grey strip at the bottom right. Box x600-700/y295-315 is (106,106,105), luma 106. The gold band beside it (x200-400) is (164,84,0), luma 95, so the strip is luminance-matched with a small lift and has no hue. It has hard dark 5 cm edges, a brighter 0.3 m front line, a new 12 cm grey ash curtain on the front (drain_veil) and grey ash motes. The motes are now 1.2-2.4 cm at the strip's own grey and show as grey discs in profile over the black fingers. Width is 1.6 m in S13; the log shows X 25.35 -> 23.47. Grey emission is 0.15-0.25 from the shot exposure (S15 lowered 0.32 -> 0.25). S15 f1880: a thin neutral grey thread at rows ~228-232, e.g. (50,49,52) and (38,38,38), between the black band and the violet floor. S13 far glints are capped (specular x0.3), but a warm row of dots is still on the S13 horizon; I did not trace whether it comes from fx. Not visible, both camera problems: S12 f1540/f1595 has the strip at X 54 -> 52.5, hidden behind the King's cloak from (90,8,22). S14 f1865: the camera at x 1.6 frames only about X -5.6..8.8, and the front is at X 14.0."
+   },
+   {
+    "id": "X2",
+    "status": "done",
+    "evidence": "The pulse starts at clock.contact_frame() 1512 (log: contact f1512, m=2.3574) and reaches Ria at f1544.4, so S12 f1513 opens with the joints flashing and the heads already running back. Colour is now pre-compensated violet: linear (0.35,0,1) at the head, (0.27,0,0.8) in the wake. The per-finger strip is narrower (sigma 0.26 -> 0.17 m) so it adds over black, not over gold. The pulse light is 20 -> 8 W at 0.5 m. Brightest pulse pixels: f1513 (202,191,234), f1525 (189,154,240), f1540 (193,148,231), against r2's (232,225,253). The remaining clips in S12 are the King's lantern head and cloak area (x310-390), not the pulse. The heads read violet on the black fingers in the zoomed crops at f1513, f1525 and f1540 (fix_fx_S12_*). The hue is still somewhat lavender, not pure #8A5CFF."
+   },
+   {
+    "id": "X3",
+    "status": "partial",
+    "evidence": "fix_fx_S06_f00740-f00830. clock.S06_FLARE (-272,12,18) projects off frame at f781 (screen y 2.75), so fx bursts at its on-screen fallback (-280,7,5.5) (screen 0.35,0.70). That is inside the column's right lobe, about 130 px (draft) right of and above the buried sun. The burst has a cold #F4F1FF core plus a hard 4-point glint (core trimmed 0.8 -> 0.55; now 2 px at >=250, peak (251,251,252)), a 400 W light with radius 1.0 m, 0.8 s decay, and a rising streak from Ine's bow over f777-780. A dim red smudge marks the buried sun. Sun box x378-398/y55-75: (240,199,170) max 255 at f740, then (141,77,11) max 158 at f760 and (118,54,8) max 148 at f830, so the sun no longer reads. Shadow card is 85% (15% transmissive). The floor is a dark matte corridor (#1E1A18, roughness 0.95, crust hidden inside |Y|<=12); mean floor (38-49,17-23,1-2). Partial only because clock.S06_FLARE itself has to move for Ine's aim to match (request)."
+   },
+   {
+    "id": "X4",
+    "status": "partial",
+    "evidence": "New FX_StreamRibbon: a flame sheet on the Y=0 deck centreline, 5.4 m at the head -> 2.4 m behind it. Tongues roll with the flow, fade over 0.9 s (48 m) to a dim violet body, and the body runs back to the gate until the tail leaves. The head flame card is at a violet level (1.7 -> 0.8), plus 6 trail cards and the 1.3 m core card with emission 15. The light is 6e4 -> 1e4 W at 5.5 m, so the plaza pool stays violet instead of clipping. Timing: head at X 55 at local f96 (log: head X f1120=134.3, f1150=62.2, at the King when he starts to condense). fix_fx_S09_f01150 shows a 3-5 m violet flame mass at the King's spot, max 251 at the core. At f1100 and f1120 the head is 100-160 m away and seen almost end-on by the 35 mm camera, so it is a ~20-25 px violet flame at the gate base. The 'crosses the bridge' read is limited by the camera."
+   },
+   {
+    "id": "X5",
+    "status": "partial",
+    "evidence": "S04 beam: 0.2*inten and core_k 1.5. The cone far-end cap went 4 -> 2.4 with the fade from 0.8, the stacked spot cores 0.25 -> 0.1, spot flames 0.55 -> 0.3 and the spot light 3e4 -> 2e4. The f430 beam convergence is max (249,221,198). The f470 clip at x200-211/y164-169 (251,216,189) stays with every FX_ object hidden (t_nofx_S04_f00470), so it comes from world. 20-58 px at R 250-253, G ~192 on the near dish rims are sun specular on the polished facets; the hue is kept, not white. S07 f896: heart glow max 247, beam samples 225-241, ShieldSpot/HeartHit already x0.15. S07 f955 has a 1,500 px white heart area, (255,254,246) with lavender spots. It looks like the golem heart mesh, but I did not isolate it from the fx heart glow by render. S14 f1740: FocusGlow/LensGlint x0.35 until 1817 then ramp. Lens box max 242, shield 241; the clip at x414-417 is Gorvan's armour (characters)."
+   },
+   {
+    "id": "X6",
+    "status": "done",
+    "evidence": "FX_SpotHaze is a ground-hugging card. Its base is below ground (z0 -1.5), it is brightest at 3-4 m, gone by ~30 m, with a quick upwind fade and a long +X downwind tail, at 0.15*inten. fix_fx_S04_f00430/f00470 show the glow lying on the burning line and trailing +X with the smoke; no floating disc above the focus."
+   },
+   {
+    "id": "X7",
+    "status": "done",
+    "evidence": "Dishes are 96 polished hex facets: metallic 1, roughness 0.03-0.055, tint #B07A3A. They reflect the sky, are dark when idle and show #FFE2A8/#F2B35B glints facet by facet when firing. Thin dark seams only; no spokes or rings. The bronze back is hex-panelled with #3F7A6A patina; the rim is a rolled bronze lip #8C6A3A. Each dish sits on a U-yoke on a turntable over a hex stone plinth. S01 glow is 0.03-0.08. fix_fx_S04_f00400/f00430: four bronze faceted mirrors seen from behind, beams leaving them, no easel. fix_fx_S01_f00100: two tiny edge-on stowed dishes beside the castle base, max 217, no lamp eyes. fix_fx_S03_f00340: the new S03 camera keeps the spur out of frame, so the dishes do not appear there."
+   },
+   {
+    "id": "X8",
+    "status": "done",
+    "evidence": "fix_fx_S14_f01740/f01817. A faint incident shaft enters from frame left along Y=-3.0 at z~0.7 into the shield. It scales with v, is broken up by haze dust drifting +X, and its core is narrowed 0.22 -> 0.14 with core_k 1.5. Peak per column (172,106,93) at x 20-200, rows 231-238. A hot #FFE2A8 bloom sits on the shield face. The shield->lens beam taper went 0.22 -> 0.12, so it is brighter at the shield end: samples (241,213,190) near the shield, (219,164,126) at mid. The lens->tip cone and the f1817 white-gold star read as before."
+   },
+   {
+    "id": "X9",
+    "status": "done",
+    "evidence": "fx builds no ghost mannequins; grep for _ghost in fx.py returns 0, and the afterimages are characters' PTY_RIA_Ghost_*. Footprints take y from clock.ria_xy plus the +0.35 m lunge at local f42-48 (log: 20 steps x 2.5..50.0, y -0.13..+0.39). fix_fx_S15_f01912 shows characters' ghosts with the golden footprint row under them."
+   },
+   {
+    "id": "X10",
+    "status": "done",
+    "evidence": "Crows are #2A2630 (head #1E1C22), wingspan 2.9-3.2 m, 1,303 birds in 61 flocks on the 24 ribs. Each flock bursts within 0.15 s of clock.seam_z passing its perch (log: airborne 820 at f80, 1197 at f100, 1303 at f120; seam_z 272/202/123). fix_fx_S01_f00080/100/120: dark flock specks peel off the upper cage, and more appear as the violet seam descends."
+   },
+   {
+    "id": "X11",
+    "status": "partial",
+    "evidence": "S05: the contact dust wall is 15-25 m, density x0.9 -> x2.0, and starts 2 s before the touch. A test with the dust forced on showed EEVEE volume slices from the 270 m crane drop dust within ~12 m of the ground. So I added 26 self-lit, camera-facing dust puffs (FX_ContactPuff_*, sandy-brown, linear (0.4,0.19,0.1) through S05's dehaze grade) that start where clock.contact_m_at reaches each Y and drift +X. Cavalry trail and burst density went 0.8 -> 1.5. fix_fx_S05_f00529 shows a dust puff at the contact (left end of the burnt path), f625 a dust column at the centre, and f700 a wider brown wall drifting +X. The cavalry plume shows as a long brown trail at the top left; the impact burst at (-330,260) is still faint. S16: the burnt path is solid inside |Y|<=12 with no specular lobe (the grazing sky reflection had made it as bright as the plain) and has a faint cold rim. At 2 km it is a ~3 px sliver, and fix_fx_S16_f02041 only shows a dark notch near x~324, so it still reads weakly."
+   }
+  ],
+  "summary": "Changed film/fx.py (version fx4, identical to film/_wip_fx.py). Pulse: re-coloured to a pre-compensated violet and narrowed onto the black fingers; it starts at contact f1512. Drain: bigger grey motes and a new low ash curtain on the front, so the strip reads in profile in S13; S15 grey trimmed to 0.25. S09 stream: new 5.4 m rolling flame ribbon on the deck centreline, with a dimmer violet head pile and light. S04: beam far end and stacked spot cores and flames lowered below clipping. S06: flare core trimmed. S05: contact dust denser and earlier, and new self-lit dust puffs where EEVEE volumes drop low dust from the crane. S16: burnt path made solid and non-specular. Added an FX_DEBUG 'hide:' test hook (used only when FX_DEBUG is set). Earlier r2/r3 fixes already in the file were re-verified on full builds: dishes, SpotHaze, flare placement and column shadow, S06 floor, relay shaft, bloom and taper, footprints, crows, ghost removal. Every shot S01-S16 got a full-build draft still (tag fix_fx_*), and the contact sheet is build\\review\\fix_fx.jpg. No fx regressions are visible. About 53 Blender runs (over the 30-40 target), many of them waiting on GPU slots shared with other fixers.",
+  "requests": [
+   "integrator (clock.py): move clock.S06_FLARE to an on-screen point inside the column. The current (-272,12,18) projects off frame (screen y 2.75) at f781. fx bursts at its fallback (-280,7,5.5), screen (0.35,0.70), about 130 px from the buried sun. characters should then re-aim Ine's back-shot at the same point.",
+   "cameras/integrator: S14 at x 1.6 frames about X -5.6..8.8, so the drain front (X 16.2 -> 14.0) never enters. The review asked for x 4 (or a wider framing) so the front shows for the last ~1.5 s. In S12 the drain (X 54 -> 52.5) lies behind the King's cloak from (90,8,22) and cannot be seen.",
+   "integrator (clock.py): clock.fire_stream_x still ends at S09 local f120. fx's stream reaches (55,0) at local f96 (king_presence start), per the review, using its own curve (fx._stream_head). Please align clock.fire_stream_x with it.",
+   "cameras: S09's 35 mm camera at (-23,-7,1.8) sees the fire stream almost end-on, so at f1100/f1120 the 5 m flame is only ~20-25 px at the gate base. A view with more lateral offset would let the crossing of the bridge read.",
+   "castle: dim the gate flame cards to <=10% between S09 local f30 and f120 (as planned), so the gate's absence reads against fx's stream.",
+   "world: S04 f470 has a clipped highlight at x200-211/y164-169 (251,216,189) that stays with every FX_ object hidden (build/stills/t_nofx_S04_f00470.png).",
+   "armies (or whoever owns the golem heart mesh): S07 f955 shows a ~1,500 px white heart (255,254,246) with lavender spots. The fx heart glow there is gold at 0.15x; please check the heart mesh's emission against the white-gold rule."
+  ],
+  "known_issues": [
+   "S12 pulse heads display violet-lavender, brightest (189-193,148-154,231-240), not pure #8A5CFF (138,92,255). AgX desaturates violet toward lavender at the brightness needed to read at 60-90 m.",
+   "S16 burnt path: about a 3 px sliver at 2 km; even solid and non-specular it reads only as a dark notch near x~324 at draft scale.",
+   "S09 f1100/f1120: the stream is small and end-on (camera). It reads clearly from about f1150, when it pools into the King's spot.",
+   "S05 cavalry impact burst at (-330,260) is faint; the trailing plume reads. Contact dust from the crane relies on the new low puffs because EEVEE volume slices drop near-ground dust at that distance.",
+   "S13 still has a warm row of bokeh dots on the horizon. Burnt-path specular is already x0.3 in S13; I did not determine whether the remaining dots are fx glints or army highlights.",
+   "S04 dish rims show 20-58 px at R 250-253 (G ~192): sun specular on the polished facets. Hue is kept, but strictly above the 250 probe.",
+   "S07 f955 white heart clip not isolated by render (see requests).",
+   "About 53 Blender runs, over the 30-40 target, because the GPU slots were shared with six other fixers."
+  ],
+  "review_sheet": "build\\review\\fix_fx.jpg"
+ }
+]

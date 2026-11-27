@@ -1,0 +1,282 @@
+[
+ {
+  "group": "S01-S05",
+  "issues": [
+   {
+    "shot": "S02",
+    "frames": "152-157 (local 7-12)",
+    "severity": "major",
+    "owner": "characters",
+    "problem": "Ria's sword draw snaps instead of sliding out. On f154 the blade still points down her back in the scabbard. On f155 it is fully out and horizontal at head height, crossing her hood. On f156 it is at about 45 deg and on f157 it is vertical. The hand barely moves while the blade turns roughly 90 deg per frame about it, and it never travels out along the scabbard axis. S02 renders without motion blur, so at normal speed the blade pops into place. This is the hero's key action, centre frame, as a silhouette against the bright sky next to the sun.",
+    "evidence": "build\\review\\motion_S01_S05\\s02_sword_full.jpg (1:1 crop f151-158); s02_ria_a.jpg (f145-176). In blips_S02.txt the strongest transient blocks of the whole static part are at x 880-1040, y 320-460 on f155-157, with 130-180 of 256 pixels per 16x16 block.",
+    "fix": "Re-key the draw. First lift the hilt about 0.9 m (the blade length) up and forward along the scabbard axis over 6-8 frames until the tip clears the scabbard mouth. Then rotate to vertical over at least 6 frames, keeping the turn at or under about 20 deg per frame, and arc the blade out to her right so it never crosses the hood. Turning on motion blur for S02 (item below) also softens what is left."
+   },
+   {
+    "shot": "S02",
+    "frames": "230-238 (crane start, local 85-93)",
+    "severity": "major",
+    "owner": "integrator",
+    "problem": "The crane lurches after a 3.5 s lock-off. The smoothstep from key 85 to key 143 rises 43.6 m in 58 frames, peaking at about 1.1 m per frame (27 m/s). The party stands 5-10 m away, so it drops out of the bottom of frame within 7 frames. Measured on the top of Siel's hood, it moves 0, 10, 28, 48 and 70 px per frame over f230-234, then about 100-120 px per frame. S02 has mb=False, so these silhouettes strobe and the move reads as a jerk rather than a crane.",
+    "evidence": "build\\review\\motion_S01_S05\\s02_crane_a.jpg (f226-237), s02_start_crop.jpg and s02_banner_crop.jpg (1:1, f229-236). In scan.txt the mean frame difference goes 0.42 (f230), 3.4, 6.9, 8.9, 10.4 (f234). The camera path itself is smooth (regshift shows no jitter); the trouble is the acceleration combined with near-foreground parallax and no blur.",
+    "fix": "In shots.py, start the move earlier, for example at local 66 (after the blade tip leaves the sun line at local 34-66), so it runs 77 frames instead of 58. That cuts peak speed by about 25%. Use a longer ease-in, such as smootherstep or a dedicated 20-24 frame ease segment. Set mb=True for S02 so the party leaves frame with motion blur."
+   },
+   {
+    "shot": "S03",
+    "frames": "291-382 (worst 306-360)",
+    "severity": "major",
+    "owner": "integrator",
+    "problem": "Two dark shadow blotches on the canyon wall face beside the rising golems update in steps instead of continuously. One is at x 1104-1248 and the other at x 1488-1608, both at y 576-648. Each holds for 2-9 frames, then jumps by 15-30 luma levels and changes shape. The golem outlines change every frame (visible in the amplified difference images) while the wall shadow does not, so the shadow is stale between updates rather than following its caster. The shot is locked off, so this reads as a flickering smear on the cliff.",
+    "evidence": "build\\review\\motion_S01_S05\\s03_zoom.jpg (f328-347, 3x), s03_wall_seq.jpg (f338-353), s03_wall_left.jpg (f302-317), s03_diffs.jpg (soft blobs appear on the wall only on jump frames). In s03_wall.txt the block at x 1520, y 595 reads 59.8 (f317-328), then 44.6, 37.0, 52.8 (f334 only), 36.8, 54.9, 69.2, 45.5, 64.0, and so on. steps.py found 14 blocks with 3 or more hold-then-jump steps, all on this wall.",
+    "fix": "The likely cause is EEVEE virtual shadow pages not being refreshed every frame: shadow_pool_size is never set, so it stays at 512 MB, while S03 has about 14k crowd instances with mid-LOD shadows, the castle and 5 golems at 135 mm. In render.py set sc.eevee.shadow_pool_size = '2048' (at least for S03) and re-render f325-360 to compare the x 1520, y 595 block series. If it still steps, cut shadow-page demand: set shadow_mid False for S03 in armies.py, or give the golems simple shadow-only proxies. Also confirm the golem parts carry a LINEAR key on every frame."
+   },
+   {
+    "shot": "S04",
+    "frames": "489-490 (local 104-105)",
+    "severity": "major",
+    "owner": "fx",
+    "problem": "All 12 beams, their ground spots and the dish facet glow switch off in one frame. The beams are at full strength through f489 with no taper, then gone on f490. This contradicts BIBLE §7 S04, which says facet emission diminishes during emission. About a quarter of the frame changes at once in a locked-off shot. Only the sweep window f409-489 is scripted; the hard stop is not.",
+    "evidence": "build\\review\\motion_S01_S05\\s04_end.jpg (f486-493). With regmean.py, the lower band (y 500-804) mean is 130.8 on f489 and 113.0 on f490, then constant; dish interiors drop from 27.9 to 11.4. scan.txt step count is 81,905 changed-and-held pixels on f490. For comparison, ignition ramps over f409-411 (lower-band mean 102, 113, 116), which is fine.",
+    "fix": "Scale beam, spot and facet emission by an envelope that tapers to 0 over the last 8-12 frames of the sweep (about f478-489). That fits the BIBLE's shrinking facet emission. Alternatively, have the dishes tilt off so the spots slide off the path, keeping the sweep end at f489. The burn smoke can stay as it is."
+   },
+   {
+    "shot": "S05",
+    "frames": "552-715 (e.g. 552, 554, 567, 571, 583, 593, 604, 612, 615, 644, 646, 650, 653, 657, 677, 680, 692, 699, 701, 713)",
+    "severity": "major",
+    "owner": "armies",
+    "problem": "The allied formation blocks go ghosted or double-exposed for single frames, then return to sharp on the next frame. The pike block does this on 34 of 216 frames, every 2-5 frames in the second half. Distant blocks smear on the same frames. S04, with the same crowd system and motion blur but a static camera, shows none. The likely cause is that the GN crowd deletes points per frame (frustum cull plus the Near/Mid/Far pixel bands), so the instance count and order change as the orbit camera moves. EEVEE motion blur then pairs agents with the wrong instances at shutter open and close. In motion the blocks shimmer or strobe.",
+    "evidence": "build\\review\\motion_S01_S05\\s05_pike.jpg (f642-647: 644 and 646 ghosted), s05_b552.jpg, s05_b571.jpg. In s05_sharp.txt (sharp.py), sharpness drops to 0.53-0.72 of the neighbouring frames on those frames for the pike block (x 300-600, y 560-720) and the infantry block (x 760-940, y 340-440). The Faded mass and the corridor regions show no dips.",
+    "fix": "Store a stable integer id attribute (the agent index) on the crowd points before Delete Geometry and Instance on Points. Keep each object's instance set constant across the shot: compute cull and LOD band once per shot from the union of the camera frustum over f505-720, or hide agents with scale 0 instead of deleting them. If that is not enough, disable motion blur on the ARM_* objects for S05 and re-check f640-660."
+   },
+   {
+    "shot": "S05",
+    "frames": "620, 638-639, 649, 651",
+    "severity": "minor",
+    "owner": "armies",
+    "problem": "Thin, bright golden horizontal streaks, 2-4 px tall and hundreds of px long, flash for single frames across the black burnt corridor. They match the colour of the glowing ash heaps and embers on the path. These are most likely heap instances whose motion vectors are mismatched (the same mechanism as the block ghosting), smeared along the corridor.",
+    "evidence": "build\\review\\motion_S01_S05\\s05_b620.jpg, s05_b651.jpg, s05_line638.jpg, f620_crop.png (1:1). In blips_S05.txt, rows of 9-12 transient 16 px blocks on one scanline appear at y 656-672 on those frames.",
+    "fix": "Apply the same fix as the block ghosting to the heap and ash-card instance objects: a stable id plus a constant instance set across the shot, or no motion blur on the heaps."
+   },
+   {
+    "shot": "S03",
+    "frames": "289-384",
+    "severity": "minor",
+    "owner": "armies",
+    "problem": "Foreground Faded thralls advance in irregular jerks, sometimes stepping backwards. This comes from the hold-in-place motion compensation. One tracked isolated agent moved -0.8, +1.7, -4.2, -4.2, -1.7, -1.3, -2.5, -3.8, -1.7, -4.2, -5.0, -2.9, -0.8, +1.2 and -7.0 px per frame over f341-355. At about 25 px tall it reads as twitchy only when watched closely.",
+    "evidence": "build\\review\\motion_S01_S05\\s03_agent.jpg (f340-355, 2.4x), s03_fg4x.jpg",
+    "fix": "Clamp the hold offset so the root never moves against the travel direction. For example, blend the compensation back to the true path over the last third of each pose, or apply it only to the Near LOD, where foot planting is actually visible."
+   },
+   {
+    "shot": "S02",
+    "frames": "180-229",
+    "severity": "minor",
+    "owner": "integrator",
+    "problem": "The soft ground shadows of Ria's cape and Ine's bow re-noise every frame. The grain crawls along the shadow edges on the sand in the locked-off part of the shot.",
+    "evidence": "build\\review\\motion_S01_S05\\s02_blip221.jpg (f219-222), s02_blip182.jpg. steps.py and blips_S02.txt show small repeated transients at x 1008-1040, y 648-696 and x 0-130, y 550-700.",
+    "fix": "For S02, raise eevee.shadow_ray_count to 2 and shadow_step_count to 12, or raise S02 samples to 48."
+   }
+  ],
+  "clean_shots": [
+   "S01"
+  ],
+  "notes": "All scratch output is in build\\review\\motion_S01_S05\\. Scripts there, run with Blender's python: scan.py (whole-frame diff, transient and step counts, phase-correlation camera shift, output in scan.txt), blips.py (16 px block transient maps per shot, blips_*.txt), steps.py (hold-then-jump blocks), regmean.py, sharp.py (single-frame smear detector) and regshift.py. flip.py makes the flipbooks. No project files were edited and nothing was rendered.\n\nChecked and fine:\n- S01: lantern ignites as a ramp over f39-45. The violet seams descend smoothly and reach the drum by f133. Crows sit visibly on the ribs and take off as the seam passes, with no pops. The camera push is smooth (shift 0.01-0.02 px per frame). The f134 gate flame is scripted. The only motion artefact is the 1-2 px gold door trim hopping between pixel columns every 10-30 frames; it is negligible and not listed as an issue.\n- S02: the static army shows no pose or LOD pops, and the rear banners revealed during the crane were hidden behind the party, not popping in. The right-hand pike block keeps all its shadows through the crane. The shield glints at f284-288 are consistent between frames. The camera path has no jitter.\n- S03: the gate glow breathes as a smooth sinusoid, the golems rise smoothly, and the handheld shake is effectively still (under 0.15 px per frame).\n- S04: the dishes turn smoothly over f390-400 with a natural 6-frame sweep of glint across their faces. The beams ignite over f409-411. The spot and burnt path track smoothly. The static-camera crowd shows no smears.\n- S05: the orbit runs at a constant rate with no jitter. The cavalry column reaches the front around f626-634 and its impact dust ramps in from about f634. The far Faded edge shows no LOD pops.\n\nCuts:\n- S04 to S05: the big lit smoke plume from S04 is gone in S05, leaving only the smoulder. That fits the roughly 1.9 min m0 gap (16.92 to 15.0), so it is not listed.\n- S02's static-then-crane move starts and ends inside the shot. Both cuts at S02's ends are deliberate changes of location or direction.\n\nNot verified: the S02 back-row shield-raise wave timing, and exactly when the S05 central contact at f529 reads on screen. At this distance the fronts meet along a diagonal and the dust at the west end of the corridor is S04's smoulder, already present from f505.\n\nThe likely root causes for the S03 wall shadows and the S05 block ghosting are inferences from the frames; the code was only read in armies.py (LOD_PX bands, per-frame Delete Geometry, shadow_mid) and render.py (shadow_pool_size not set). Both should be confirmed with a short test render after the suggested fix."
+ },
+ {
+  "group": "S06-S10 (global 721-1320)",
+  "issues": [
+   {
+    "shot": "S06",
+    "frames": "721-840; clearest at 727, 737-742, 746, 753, 758, 760-769, 775-788",
+    "severity": "major",
+    "owner": "armies (integrator if it persists)",
+    "problem": "Ash heaps on the burnt path flip between two shading states from frame to frame. In S06 the camera faces the sun. A heap's normal look is dark and backlit with a thin rim. On single frames, or runs of up to 6 frames, a heap turns flat, unshaded and pale tan, much brighter than the sunlit ground. On the left edge the flips happen almost every other frame (775-788). They keep happening after the smoke covers the sun (753, 758). They appear only while the camera moves (S06, S08). They do not appear in S07's static first half or in S09/S10. The heaps are static, so their look should never change.",
+    "evidence": "build/review/motion_S06_S10/s06_right_736.jpg: the same heap is bright 737-742, dark 743-745, bright 746, dark 747-752, bright 753 and 758. s06_heapzoom.jpg: 736 vs 737 at full resolution. s06_left_774.jpg: alternating bright heaps 775-788. s06_crowdR.jpg: 760, 762, 768, 769. s06_cape_zoom.jpg: background heaps 722-730. Tile-luma alternation in scan.txt (tile 0,2: 85/79/86/80/80/87/81/89 over 776-783).",
+    "fix": "armies: take HEAP (and ASH) out of the camera-dependent ARM_F_Near GN object. Today that object deletes agents per frame by frustum and pixel size, and it casts shadows. Emit the heaps as their own static object, with no per-frame Delete or LOD selection and with visible_shadow=False. A 0.2 m mound under a 2-6 deg sun does not need to cast a shadow, and its self-shadow is the likely source of the flip. Re-check 737-742, 753 and 775-788. If heaps still flip, integrator: render.py gives S06 and S08 shadow_resolution_scale 0.5 and shadow_step_count 6. Raise those two shots to 1.0 / 16, as the CONFRONT shots already use."
+   },
+   {
+    "shot": "S06",
+    "frames": "721-733",
+    "severity": "major",
+    "owner": "characters",
+    "problem": "Ria's half-cape (left shoulder) goes through a start-of-shot settle. On the first frames it whips out sideways. At 726-730 it stands straight out to her left as a stiff flat sheet. At 731-733 it drops, and it then hangs quietly for the rest of the shot. The party and the wind both move +X at 6 m/s, so the relative air is close to zero and nothing in the shot justifies the flare. It reads as cloth explosion or settling on the hero, centre frame, in the first half second.",
+    "evidence": "build/review/motion_S06_S10/s06_cape_start.jpg (721-740), s06_cape_zoom.jpg (721-732, full resolution), s06_ria_upper.jpg: calm from 740 to 836.",
+    "fix": "Inspect the S06 cape PC2 cache for frames 0-12. The PREROLL=32 run should already have settled it. Check that the collision proxies and the pin targets actually move during the pre-roll and do not jump into place at f0. Check that the cape is not getting a lateral push from the linked WLD_Wind or WLD_GustField. Re-bake with a longer pre-roll (48) or a warm start from a settled run state. Accept the bake only if the cape's spread at f0 matches its mean over f20-f119."
+   },
+   {
+    "shot": "S06",
+    "frames": "778-785 and 793-794",
+    "severity": "major",
+    "owner": "characters",
+    "problem": "Ine's release has two one-frame pose snaps. (1) The follow-through FK pose of the right arm (shot_S06, rl..rl+7) holds rigidly straight out from 778 to 784. At 785 it snaps back to the 'string' grip in one frame, because k_in is still about 0.97 at lf 64. She is back at the draw after the arrow has already gone. (2) Once k_in drops below 0.05 (lf 73, global 794), look_at and the string grip switch off. Her head turns about 150 deg from looking back at the flare to facing the camera in one frame (793->794), and the right arm jumps into the run swing.",
+    "evidence": "build/review/motion_S06_S10/s06_ine_zoom_776.jpg: arm out 778-784, gone at 785. s06_ine_head.jpg: back of hood at 793, face at 794. s06_ine_766.jpg: overview of the draw and recovery. Code: film/characters.py shot_S06, `if rl <= lf < rl + 7` and `if k_in > 0.05`.",
+    "fix": "In shot_S06, never return to the 'string' grip after rl. Blend the follow-through FK pose into swing_arms over about 8 frames (for example a weight ss(rl+4, rl+12)). Replace the k_in>0.05 switch with a continuous weight on look_at and on the arm targets, scaled by k_in, so the head and right arm return to the run over the same 62-74 window as the torso."
+   },
+   {
+    "shot": "S06",
+    "frames": "777",
+    "severity": "minor",
+    "owner": "fx",
+    "problem": "The flare streak leaves one frame before the release. fx shows FX_FlareArrow from f_burst-4 = 777, starting at k=0.25, so it is already about 9 m up the path. Characters keep the nocked arrow drawn until 777 and release on 778 (S06_RELEASE = flare frame - 3). On 777 the arrow sits on the drawn bow and also hangs in mid-sky, and the streak pops in mid-air instead of leaving the bow.",
+    "evidence": "build/review/motion_S06_S10/s06_flare_776.jpg: bright streak at about (1330,200) in 777. s06_ine_zoom_776.jpg: Ine still at full draw in 777. Code: film/fx.py flare_s06, `f_shot = f_burst - 4` and `k = clamp((f + 1 - f_shot)/...)`.",
+    "fix": "fx flare_s06: set f_shot = clock.S06_FLARE_FRAME - 3 (Ine's release, 778) and k = (f - f_shot)/(f_burst - f_shot), so the streak starts at the bow on 778 with k=0 and the two modules agree."
+   },
+   {
+    "shot": "S07",
+    "frames": "911-955",
+    "severity": "minor",
+    "owner": "armies",
+    "problem": "The golem's 'heart burning' shudder uses roll = 0.035k·sin(2.7·lf) + 0.02k·sin(4.1·lf+1). 2.7 rad/frame is 10.3 Hz, and 4.1 rad/frame aliases to 8.3 Hz. Both are close to the 12 Hz Nyquist limit, so the golem jumps back and forth almost every frame by 4-8 px, peaking at about 18 px (944, 952-953). Motion blur smears alternate frames. It reads as a strobing buzz or render jitter more than as a heavy body shuddering. The camera itself is rock steady after 912; the castle region measures 0 px shift.",
+    "evidence": "build/review/motion_S06_S10/s07_golem_928.jpg (928-943). Golem-region phase correlation, region_shift.py over 910-960: dx/dy alternate sign each frame, e.g. 930 -2.0, 931 +2.0, 939 -1.75, 940 +1.75, 944 -2.5/+4.75, 953 -3.0/+4.5 (480-px units). The castle region over the same frames reads 0.",
+    "fix": "In s07_pose, drive the shudder at 2-4 Hz (≤1 rad/frame), for example 0.035k·sin(0.8·lf) + 0.02k·sin(1.3·lf+1), or use smooth 1D noise, plus a slow strain lean. Keep the same amplitude ramp k."
+   },
+   {
+    "shot": "S07",
+    "frames": "852-903",
+    "severity": "minor",
+    "owner": "armies (timing) / integrator (camera)",
+    "problem": "The BIBLE event 'G1 slams its fist' does not read. The wind-up carries the right arm out the top of frame by 862. The fist lands at local f62 (global 903), in the middle of the fast tilt (896-910), behind the golem's own legs, with no impact dust or shake. On screen the arm goes up and never comes down.",
+    "evidence": "build/review/motion_S06_S10/s07_arm_852.jpg: arm leaving frame 858-862. s07_slam.jpg (884-912): no fist or impact in frame before or during the tilt. Code: film/armies.py s07_pose, `G1_FIST_LAND = S07.f0 + 62`.",
+    "fix": "Land the fist inside the static framing before the beam hit (for example slam over lf 36-48, landing in front of the golem on the near side of the party), and have fx add an impact dust puff there. Alternatively keep the raised fist in frame and start the tilt only after the landing. The f56 beam hit and the f114 chain break stay where they are."
+   },
+   {
+    "shot": "S08",
+    "frames": "960/961 cut",
+    "severity": "minor",
+    "owner": "armies (or integrator for the BIBLE wording)",
+    "problem": "Continuity across the S07/S08 cut. G1 bursts on 955-960, with boulders in mid-air at 2-20 m. The next frame, 961, shows a calm plaza. The golem's spot is about 12 m ahead of the S08 camera and inside the 18 mm frame, but it is empty: no boulders falling, no dust. The settled rubble already lies at |y| 25-40, out of frame. BIBLE §7 says the 1.9 s fall continues past the cut and that S08 passes beside the golem debris. Note that m0 jumps 9.0 -> 6.0 (about 3 minutes of world time), which implies an ellipsis, while the BIBLE line implies continuity. Either way, on screen the golem simply vanishes.",
+    "evidence": "build/review/motion_S06_S10/s07_end.jpg (953-960 then 961-1001). build/frames/00961.png. Code: film/armies.py build_g1, `if shot.f0 > S07.f1: build_rubble(col, M)`. The ballistic tracks exist only in S07. clock build_events golem_debris settled = frame 1001.",
+    "fix": "Decide which it is. (a) Continuity: in S08, replay the same ballistic tracks (seed 'fall_r3', same m_break and targets) for 961 up to each boulder's landing (about 1011). Add landing dust, and show each rubble piece only after its boulder lands. (b) Ellipsis: fix the BIBLE S07 and S08 wording, and let the S08 opening frame catch the left rubble patch so the golem's fate reads."
+   },
+   {
+    "shot": "S08",
+    "frames": "991",
+    "severity": "minor",
+    "owner": "armies (integrator if it persists)",
+    "problem": "Same root cause as the S06 heap flicker, in the opposite direction. On one frame a cluster of about 6 sunlit golden heaps right of frame centre turns flat, unshaded grey-lilac, then returns on 992. The camera here is in its slow follow phase.",
+    "evidence": "build/review/motion_S06_S10/s08_heap991.jpg (989-993, 1.4x), s08_heaps.jpg (990-1001).",
+    "fix": "Same as the S06 heap fix: give the heaps a separate static object with visible_shadow=False. If needed, raise S08's shadow_resolution_scale from 0.5 to 1.0. Re-check 991."
+   },
+   {
+    "shot": "S10",
+    "frames": "1201-1320 (e.g. 1206-1209, 1236-1251, 1252-1265, 1288-1295)",
+    "severity": "major",
+    "owner": "world (WLD_Sun shadow settings); fx as alternative",
+    "problem": "The tips of the black shadow fingers do not creep. The party moves 1 m/s, so each tip should advance about 0.7 px per frame. Instead each tip jumps between two lengths about 25-30 px apart (about 1.5-1.8 m on the ground), back and forth every few frames. Example: one finger is short at 1236-1238, long at 1239-1242, short at 1243-1250, long at 1251. The long edges also crawl in short dashes along every finger, every frame. This is shadow-map texel stepping at grazing sun: one texel stretches into metres on the ground. It hits the key image's one moving beat, the closing gap. The same stepping makes the S11 contact frame (1512) fragile.",
+    "evidence": "build/review/motion_S06_S10/s10_tip2.jpg (1236-1251, 3x zoom on one tip). s10_tipzoom.jpg (1205-1224). s10_bdiff.png: x6 frame differences, with dashes along all fingers and a flickering tip blob at about x 990. Tracker tips.py, row y≈403: tip x 972,972,996,996,972,996... then 1026/997/1029/1053/1058 instead of a smooth ramp. The 0.8 Hz luma swing over the whole frame is the world joint glow keyed to wc_pulse and is intended.",
+    "fix": "The S10 camera is static, so stability matters more than per-frame sharpness. Two options. world, in _sun for S10 and S11: turn use_shadow_jitter off and raise shadow_filter_radius to about 1.0 so the tip becomes a stable, slightly soft end, then verify it stays black where it matters. Or, more robust, fx draws the last about 2.5 m of each finger as a thin black ground decal from the shadow map's end to the analytic tip px + h/tan(e) (fx already computes this tip for the S12 pulse strips), keyed per frame, so the visible tip creeps continuously and hides the stair-step. Afterwards re-check S11 f1490/f1512, as the round-3 notes require."
+   }
+  ],
+  "clean_shots": [
+   "S09"
+  ],
+  "notes": "Method: dumped 721-1320 at 480x201 and ran a numeric scan in Blender python (scan.py): per-frame diff, a single-frame outlier ('flicker') score, a 12x5 tile luma-spike map, and whole-frame and per-region phase-correlation shifts (region_shift.py) to tell camera motion from subject motion. Then built full-resolution consecutive-frame crops (strip.py) and x6 difference images. All scratch files are in build\\review\\motion_S06_S10\\ (scan.txt has the raw numbers). No project file was edited and nothing was rendered.\n\nChecked and found fine:\n- S06 camera: the horizon and background strips show 0 px vertical shift. The about ±11 px vertical oscillation in the whole-frame correlation is the runners' bob, not camera jitter.\n- S06 events: the smoke covers the sun smoothly 740-752, and the flare ramps over 781-782 and decays over about 20 frames. Gorvan's shield and Siel's ring show no specular flicker. The gait uses world-planted feet; no foot sliding was visible in the Ria or Gorvan crops.\n- S07 tilt (896-910) is a smooth bell velocity profile, and the castle is rock steady after 912.\n- S08 camera: the crane starts smoothly at about 999 (castle-region shift 0 -> 0.25 -> 0.5 ... 3.0 px, 480-px units). The walk shows no visible sliding. The fast crane frames (1004-1020) are heavily motion-blurred but consistent.\n- S09: about 0.4 mean diff, flicker score about 0.007. The gate flame is sucked in 1069-1093, the stream grows toward the King, the King condenses bottom-up with its glowing front from 1156 to about 1188, and the gate relights with a ramp 1180-1200. No pops and no camera jitter during the 0.5 m dolly.\n- S10: the global 0.8 Hz breathing (luma 112-119) comes from the world plaza joint glow keyed to wc_pulse. It is smooth and sinusoidal, so it is intended, not flicker.\n\nCuts: 840/841 and 1056/1057 are clean. 1200/1201 is consistent (King formed, gate relit, party around X=-5). 960/961 is reported above.\n\nRoot-cause hypotheses (heaps: self-shadowing at grazing sun with half-resolution shadows and camera-dependent GN culling; cape: pre-roll or collider issue) are inferred from code and frames. Each needs a short test render to confirm."
+ },
+ {
+  "group": "S11-S16",
+  "issues": [
+   {
+    "shot": "S11",
+    "frames": "1511-1516 (1511-1512 in S11, continues 1513-1516 in S12)",
+    "severity": "major",
+    "owner": "demonking",
+    "problem": "A censer ward flash lands on the contact. The violet lattice arc goes from off at 1510 to about 60% brightness at 1511, one frame before Ria's shadow tip touches the hem at 1512. Its right edge sits about 20-60 px left of the touch point. The film's key beat is upstaged by a large overlay that blinks on next to it. The ward is otherwise designed as a 0.3 s blink every 1.74 s (1343, 1385, 1427, 1468, 1510...). It does not ramp in: measured onset is 0 -> 60% -> 85% -> peak in 4 frames, then off at 1393 (cycle 1386-1392).",
+    "evidence": "build\\review\\motion_S11_S16\\s11_tiptight.jpg (tt_01510 clean, tt_01511/01512 lattice over the finger next to the hem); s11_tipzoom.jpg; s11_ward1382.jpg (full blink 1386-1392); s12_king1513.jpg (ward still on 1513-1516 from behind, so the cut is continuous); scan.txt block (1536,384) spikes at 1343/1385/1427/1468/1510.",
+    "fix": "In demonking.ward_env, force 0 for clock.contact_frame()-14 <= f <= clock.contact_frame()+4. Both S11 and S12 call it, so the cut stays consistent. The alternative is to offset the ward phase so no flash covers 1498-1516. Also soften the attack: use smoothstep(0,1,1-d/0.15)**1.5 instead of (1-d/0.15)**0.6, so the first lit frame is under about 20%."
+   },
+   {
+    "shot": "S14",
+    "frames": "1770-1773",
+    "severity": "major",
+    "owner": "characters",
+    "problem": "Siel's ring lens snaps from aiming at the scorch to aiming at the blade tip in about 2 frames. The ring rotates roughly 25-35 degrees between 1770 and 1772, and the staff and her arms, which are solved onto the staff grips, jump with it. This large prop is at frame centre. Cause: s14_lens() slerps nn -> n_fin with ss(40,44,lf), so almost all of the motion falls in local 41-43.",
+    "evidence": "build\\review\\motion_S11_S16\\s14_flash1766.jpg (ring steep at 1766-1770, rotated at 1771-1772, settled at 1773); s14_siel1762.jpg (staff and hands appear in a new place at 1772); Siel head/hand region frame difference 6.8-7.6 at 1771-1772 vs about 3 elsewhere.",
+    "fix": "Widen the swing in s14_lens to ss(34,52,lf) or similar, at least 0.6 s with ease in/out. Have fx.relay_s14 apex() use the same window (see the fx item) so the beam follows the lens. Charge can still start at f40, because the focus arrives at the tip as the ease ends."
+   },
+   {
+    "shot": "S14",
+    "frames": "1771",
+    "severity": "major",
+    "owner": "fx",
+    "problem": "During the 4-frame focus transit from the ground to the blade tip (apex() eases f40-44), the 0.9 m FX_FocusGlow card and the 90 W FX_FocusLight pass through Ria's hands and hilt. They leave a one-frame blown-out white blob (255,255,255) on her grip at 1771. This is a single-frame pop, and it shows pure white before the f1817 white-gold rule allows it.",
+    "evidence": "build\\review\\motion_S11_S16\\s14_hiltflare.jpg (hf_01771 only); s14_flash1766.jpg; pixel (742,433) at 1771 = 255,255,255; scan.txt 1770-1772 second-difference peak 237.",
+    "fix": "Match the transit to the slower lens swing (e.g. f34-52). Move the apex up the blade line, from the guard to the tip, instead of a straight lerp from the ground that crosses the body. Scale FocusLight energy and glow strength by distance to Ria, or ramp both to about 0.2 while the apex is below z = 2.5. Keep the glow colour within #FFD27A until f1817."
+   },
+   {
+    "shot": "S16",
+    "frames": "2041-2100",
+    "severity": "major",
+    "owner": "castle",
+    "problem": "The golden crack gets weaker when it enters the sunlit band, instead of the BIBLE's 3x brightening at z ~259. Below the band the front is a bright orange glow on dark purple. Once it crosses at about 2041, it is orange on gold ribs and nearly disappears. The arrival at the lantern cage (2065) does not read, and the crack lines fade further by 2090. Measured: the mean of the 40 strongest luma increases from the crack peaks at 158 (2039-2041), drops to 112 by 2048 and 97 from 2070. The lit-pixel count also falls from 5777 (2043) to about 4600.",
+    "evidence": "build\\review\\motion_S11_S16\\s16_crackband.jpg (crack barely visible 2048-2064, faint by 2070/2090); s16_crackfull.jpg (2020 / 2041 / 2064 / 2100 side by side); s16_crack.jpg; crack.py output.",
+    "fix": "In the vk_crack shader, multiply emission by 1 + 2*smoothstep(h-1, h+1, z), with h = wc_terminator_h, as specified. Push the hue hotter and less saturated than the gold ribs (towards #FFD27A/#FFE2A8 at higher value) and keep a front glow through the band so it contrasts with the sunlit gold. Hold the cage-hit glow for at least 1 s after 2065. Re-check against render.py CAP_LIFT, which already excludes the vk_crack AOV."
+   },
+   {
+    "shot": "S16",
+    "frames": "1969-1981, 2101-2112",
+    "severity": "major",
+    "owner": "integrator",
+    "problem": "Both S16 fades are keyed linear in EV (-12 to +1 over 12 frames, about 1.1 EV per frame), so the visible fade takes only 4-5 frames. Fade-in: mean luma 0.2 (1975), 1.4, 4.9, 12.8, 26.5, 48.3, then 81.3 at 1981, so the last frame adds 40% of the brightness. Fade-out: 81 -> 46 -> 23 -> 10 -> 3 -> 0.7, so it is half gone on the first frame and black by 2106. The film's last image reads as a cut to black rather than a 0.5 s fade.",
+    "evidence": "build\\review\\motion_S11_S16\\scan.txt (S16 mean column); s16_overview.jpg (1976/1978/1980/1981, 2100/2103); render.py finish() S16 _key_exposure.",
+    "fix": "Key exposure every frame as base + log2(max(k, 2^-12)), where k ramps 0 -> 1 linearly (or by smoothstep) over f0-12 and 1 -> 0 over f132-143. For a display-linear look under AgX, use base + 2.2*log2(k). Displayed brightness then changes evenly across all 12 frames."
+   },
+   {
+    "shot": "S11",
+    "frames": "1399-1408 (smaller steps 1474, 1500)",
+    "severity": "minor",
+    "owner": "characters",
+    "problem": "Siel's shadow finger (the upper one, y ~416-424) jumps about 25 px (~0.9 m) longer at 1399 with a ragged dark tip. It flickers in length (+25..+36 px) for 9 frames, then snaps back 18 px at 1408. The tip is probably the thin rim of her slowly raised lens ring, which crosses shadow-map texels at 48 m. In a stillness shot this reads as the finger twitching. Ria's own finger is clean: its tip creeps monotonically 342.8 -> 367.8 px (crop coords) over 192 frames with no shimmer.",
+    "evidence": "build\\review\\motion_S11_S16\\s11_upper1396.jpg (1398 -> 1399 tip change, 1407 -> 1408 back); tip2.txt column 4 (209 -> 234.6 at 1399, 245 at 1405, 226.6 at 1408); scan.txt maxpix (1516,416) at 1398-1399.",
+    "fix": "In S11, set visible_shadow = False on the lens ring rim and give it a thicker shadow-only proxy torus, so the finger tip comes from Siel's head and hands as clock assumes. Alternatively, world can raise WLD_Sun shadow resolution for S11 (shadow_resolution_scale 1.0, lower shadow_maximum_resolution). Re-check the f1490/f1512 contact afterwards, per the Round-3 note."
+   },
+   {
+    "shot": "S11",
+    "frames": "1394",
+    "severity": "minor",
+    "owner": "characters",
+    "problem": "A single-frame specular star flashes on the rim of Siel's lens ring at the left edge of frame (pixel ~ (112,360)). It is on for exactly one frame (second difference 117/234/117) during a shot that should be still.",
+    "evidence": "build\\review\\motion_S11_S16\\s11_left1391.jpg (l_01394 only); scan.txt 1393-1395 block (96,288).",
+    "fix": "Raise the ring rim roughness (e.g. 0.15 -> 0.35) or clamp its specular in S10-S12, so the sun glint spreads over several frames of the slow raise instead of popping for one."
+   },
+   {
+    "shot": "S14",
+    "frames": "1765-1766",
+    "severity": "minor",
+    "owner": "characters",
+    "problem": "Siel's head snaps up in one frame. In shot_S14, look_at switches its target from the ground (1,-2.8,0) to S14_TIP at lf > 36. The hood silhouette flips from facing down to facing the tip between 1765 and 1766, 4 frames before the lens swing.",
+    "evidence": "build\\review\\motion_S11_S16\\s14_sielhead.jpg; head-region mean frame difference 7.71 at 1766 vs 2.9-3.6 on neighbouring frames.",
+    "fix": "Blend the look target, e.g. target = lerp(ground_pt, S14_TIP, ss(30, 46, lf)), so the head tilts up together with the slowed lens swing."
+   },
+   {
+    "shot": "S14",
+    "frames": "1816-1817",
+    "severity": "minor",
+    "owner": "characters",
+    "problem": "The charge fill itself reads: the front band climbs from about 76% to the guard over 1772-1816. But the switch from gold to white-gold is a one-frame step, because pty_white is keyed 0 at 1816 and 1 at 1817. Blade pixels jump from (247,210,161) to (255,247,220) in one frame, then fx glints ramp up over 1817-1825. The timing is scripted at f88, but it reads as a pop.",
+    "evidence": "build\\review\\motion_S11_S16\\s14_blade.jpg; s14_bladefill.jpg (fill front visible 1772-1816); blade.py output rows 1816 vs 1817.",
+    "fix": "Key pty_white 0 at 1816 rising to 1 at 1820 (ease-out), so #FFF3D6 still starts no earlier than f1817 but blooms over 4 frames in step with fx reveal()."
+   },
+   {
+    "shot": "S15",
+    "frames": "1916-1920",
+    "severity": "minor",
+    "owner": "characters",
+    "problem": "During the last frames of the dash, the real Ria is an unlit silhouette and disappears against the black castle and the King. Her lagged gold afterimages (Ghost_0..2, lags 2/4/6) stay bright, so the lead ghost reads as Ria and her motion-blurred blade appears as a lone yellow bar floating in the dark (e.g. at 1917, ~(862,430)). The clash then appears to happen between ghosts.",
+    "evidence": "build\\review\\motion_S11_S16\\s15_clash.jpg (1916-1920: no dark Ria, ghost figures plus floating bar); s15_dash.jpg (full dash 1906-1920); c\\bar_1917.png.",
+    "fix": "Keep the real Ria readable over the dark mass. Add a faint rim or emission on Ria in S15 from f1913 (or a small point light parented to the white-gold blade that lights her armour). Alternatively, drop the ghost alphas to <= 0.3 and fade Ghost_0 earlier, so the brightest figure is always the real one."
+   },
+   {
+    "shot": "S15",
+    "frames": "1933-1957",
+    "severity": "minor",
+    "owner": "integrator",
+    "problem": "The fade to black after the flash is linear in EV (base -> -12 over f60-84), so it is front-loaded. Mean luma goes 67.7 (1933) -> 52 -> 41 -> 32 -> 23 -> 17 (1938) -> 8 (1940) -> 2 (1943). It looks black by about 1943 (local 70) instead of 1957 (local 84), so the planned 1 s fade plays in about 0.4 s and leaves about 1.2 s of black before S16 visibly appears.",
+    "evidence": "build\\review\\motion_S11_S16\\s15_flashfade.jpg; scan.txt S15 mean column 1933-1950; render.py finish() S15 keys.",
+    "fix": "Key exposure per frame as base + log2(max(1 - (f-f60)/24, 2^-12)), or the 2.2*log2 display-linear variant, so brightness falls evenly over f60-84. The flash keys can stay as they are."
+   }
+  ],
+  "clean_shots": [
+   "S12",
+   "S13"
+  ],
+  "notes": "Method: I dumped frames 1300-2112 at 480x201 (build/review/motion_S11_S16/f480.raw). A Blender-numpy scan (scan.py -> scan.txt) gave per-frame mean luma, frame difference and per-block temporal second difference (to find pops and flicker). I then made 1-frame flipbooks and full-res crops, plus targeted trackers: shadow tips (tip.py, tip2.py), cape edge (cape.py), blade colour (blade.py), S15 pan (pan.py), crack brightness (crack.py), terminator (term.py). All scratch files are under build\\review\\motion_S11_S16\\.\n\nChecked and clean:\n- S11 Ria tip: creeps smoothly and monotonically, sub-pixel 342.8 -> 367.8 px over 192 frames, largest steps about 2 px at 1441 and 1477. No shimmer or jump at 1512. The 50% taper meets the hem outline around 1502, which is a static matter. Whole-frame luma breathes 122-130 at 0.8 Hz (scripted).\n- S11 -> S12 cut: the ward stays on through 1513-1516, so it is continuous. The full-length violet flash on all four fingers at 1513, decaying over about 5 frames, is fx's scripted 'joints flash at contact'. The travelling pulse front leaves the King at about 1519 and reaches the party at 1543-1547, consistent with Ria's arrival at about 1544.\n- S12 hand raise: smooth ease (arm-region difference rises and falls 1539-1573). Camera push-in smooth. Background golems turn to the plaza over 1584-1606: fast-looking, but it matches armies' 0.7*GOLEM_FR = 2.2 s smoothstep, so I left it.\n- S13: stable (d1 about 0.06-0.1). Ria's cape flutter is smooth: edge motion lag-1 autocorrelation 0.70; only tiny rim glints on flapping corners. Drain motes drift smoothly.\n- S14: shield plant 1729-1735 and its beam/bloom ramps are fine; the scorch traverse 1745-1768 is smooth.\n- S15: arrow is continuous 1884-1895. Censer fall 1899-1915 is gravity-like. Pan is a smooth ease-in-out (castle edge tracked, d = -4..-20 px per frame). The ward final flare at 1895 and the clash arcs at 1919-1920 are scripted. The flash holds 1921-1926 and decays 1927-1931.\n- S16: crack front rises steadily at about 8 px per frame from 1993 (local 24) and reaches the cage at about 2063-2065. The terminator band edge is stable. Static plain and armies show no pops.\n\nStatic notes, not motion: the S15 'Violet' clash arc renders near-white at intensity 12. The S16 spire flame is so small and faint (about 10x20 px) that the scripted violent flicker after 2065 barely reads; castle could enlarge or brighten it."
+ }
+]

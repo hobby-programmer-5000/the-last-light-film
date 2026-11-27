@@ -1,0 +1,1115 @@
+[
+ {
+  "lens": "Story and continuity: does each frame show its BIBLE §7 events and causal details (charge state, creeping shadows, contact pulse and drain, halt, shield-lens-sword relay, strike and flash, S16 crack racing the sunlit band)? Would a first-time viewer follow it from pictures alone? Continuity across cuts: screen direction, wind, sun, persistent traces, charge and sun state against the clock.",
+  "issues": [
+   {
+    "shots": [
+     "S11",
+     "S12"
+    ],
+    "frames": [
+     1505,
+     1520,
+     1540
+    ],
+    "severity": "blocker",
+    "owner": "integrator",
+    "title": "The shadow touch that starts act IV is never on screen",
+    "problem": "S12's camera (90,8,22)->(17.6,1.6,0) puts the contact point (54,0,0) at about (312,318) of the 768x322 frame. That is inside the King's own cloak silhouette, which spans x~268-345 at the bottom of frame. At f1520 the fingertips run in behind his cloak. By f1540 violet sparks are already 10-15 m up the fingers. S11 is the only view where both the hem and the fingertips are visible, and it ends 158 frames before contact with a 0.8 m gap. A first-time viewer sees sparks leave the King but never sees that a shadow touched him (BIBLE must-fix 7). No reverse camera inside the |Y|<=8 rule can see past him: at X=90 it would need Y>=36 or z>=170 m.",
+    "fix": "Move the touch into S11's side view. Set S11 m0 2.60 -> 2.4896 so its last frame (f1512) is m = M_C = 2.357; Ria's tip then closes the last ~0.98 m into the hem at screen x~690. Set S12 m0 2.36574 -> 2.3565 so S12 local f0 is contact +1. Derive the pulse (f0-32), Ria's cape flicker, drain start, hand raise and halt wave from clock.contact_frame() instead of hard-coded S12 f0+12 values; demonking's RAISE 1537-1573 and the fx/characters keys must follow. Re-render S11 f1500-1512 to confirm the fingertip visibly meets the hem. This needs the shield and penumbra fixes below."
+   },
+   {
+    "shots": [
+     "S10",
+     "S11",
+     "S12"
+    ],
+    "frames": [
+     1315,
+     1330,
+     1505,
+     1520
+    ],
+    "severity": "major",
+    "owner": "characters",
+    "title": "Gorvan's shield shadow already touches the King before Ria's",
+    "problem": "In S11 f1330 a solid black bar runs along the bottom of the gold band straight into the King's hem. A pixel probe of row 190 reads 5-40 from x=560 to x=704, while the band itself reads 65-80. The bar is Gorvan's planted 2.4x1.1 m tower shield, whose umbra is about 118 m long. So a touch has visibly happened long before the scripted contact, and the S11 tension (gap 1.74->0.80 m) has nothing to show. In S10 his finger is also the longest and darkest. In S12 it is the thick left finger running into the King. Bodies alone have the same problem. Gorvan's head shadow (1.98 m tall, standing at X=-1.5) reaches X=54 at m~3.23, about S10 local 95. Siel's (1.85 m at X=-2) reaches it at m~2.63. Both come before Ria's at m=2.357.",
+    "fix": "For S09-S12, have Gorvan turn the shield edge-on to the sun (face normal +-Y). It then throws a ~0.1 m line whose umbra ends within ~11 m. If that pose doesn't work, rest the shield tilted back with its top <=1.45 m. Have him drop to one knee so his head is at ~1.3 m (shadow tip ~X 39 at contact). Move Siel back to X~-5.0 (tip <=53 at contact). Report the offsets so clock.party_xy and the fx pulses follow. Check that at m=2.357 only Ria's finger is within 0.5 m of X=54."
+   },
+   {
+    "shots": [
+     "S10",
+     "S11"
+    ],
+    "frames": [
+     1210,
+     1260,
+     1315,
+     1420
+    ],
+    "severity": "major",
+    "owner": "world",
+    "title": "The fingers fade out 15-25 m short of the King, so the creep can't be seen",
+    "problem": "With a 0.53 deg sun, the umbra of a 0.3-0.4 m wide body ends 30-45 m out; past that the finger is only a faint penumbra. In S10 f1315 Ria's finger is dark only to about X~30 (row 160 returns to band value by x~440), though its geometric tip is at 48.3. Siel's ends near X~30 and Gorvan's near X~42. The gold band runs on to the hem at X=54 (x~607). The key image shows four fingers stopping in the middle of the band with a ~20 m gap, and the 11.2->5.7 m closing cannot be read.",
+    "fix": "For S10-S12 only, set WLD_Sun.angle 0.53 -> 0.12 deg; the umbra of a 0.35 m body then reaches ~170 m. Leave the world-shader sun disc at 0.265 deg radius and keep 0.53 deg in other shots. Do this together with the Gorvan/Siel fix, or their fingers will run past the King. Verify S10 f1260: Ria's tip should be at ~X 45.5 (Ria at X=-2.5, e=2.05 deg)."
+   },
+   {
+    "shots": [
+     "S12",
+     "S13",
+     "S14",
+     "S15"
+    ],
+    "frames": [
+     1540,
+     1595,
+     1668,
+     1720,
+     1865,
+     1912
+    ],
+    "severity": "major",
+    "owner": "fx",
+    "title": "The grey drain, act IV-V's ticking clock, is never visible",
+    "problem": "In S12 the strip starts at X=54 behind the King's cloak and is still at X~52.9 at f1595. In S13 it should crawl from X 25.4 to 23.5 at the bottom of frame. At that spot (~x690, y288) the frame shows the black finger, 15 m away and out of focus, seen from 0.2 m height. The <=0.035 grey emission doesn't show; there is no neutral grey anywhere in row 300. In S14 the front (X=14.0) only reaches the frame edge (X=14.2) on the last frame. In S15 it is off frame. A viewer never learns that the plaza is losing its colour toward Ria, and the S15 'drain reaches where Ria stood' beat has no setup.",
+    "fix": "fx: make drained stones a desaturated grey #8C8C8C with emission ~0.15-0.25 (scaled per shot exposure), plus a brighter 0.3 m crawling front line at 2x. Add sparse grey ash motes rising 0.2-0.5 m over the last 6 m behind the front so the strip reads in profile from S13's ground-level camera. integrator: move the S14 camera x 2 -> 4 (frame X -8.2...16.2) so the front enters ~1.5 s before the cut. Raise the S13 camera z 0.2 -> 0.3; the sun moves only ~0.08 deg relative to the chest."
+   },
+   {
+    "shots": [
+     "S06"
+    ],
+    "frames": [
+     740,
+     782
+    ],
+    "severity": "major",
+    "owner": "fx",
+    "title": "Ine's flare reads as the sun coming back out",
+    "problem": "At f740 the sun disc is at about (388,78), just above the rising smoke. At f782 the sun is already smothered (since f751). The flare burst at (-262.9,1.5,3.6) sits ~4.3 deg up from the camera, within ~2 deg of where the sun was (sun e~3.97 deg). It renders as the same small white disc with a halo, at (398,34). First-time viewers will read 'the sun is back'. That contradicts the charge stopping, and the flare's own meaning (Ine lighting the smoke from inside) is lost.",
+    "fix": "Move the burst to about (-259, 5.5, 4.5). That is ~13 deg right of the sun's position and still inside the column (screen x~580). Give it a cold #F4F1FF core with a hard 4-point glint and a visible rising arrow streak from Ine's bow (f777-780). Leave a dim red smudge where the sun is buried in the column. characters re-aims Ine's back-shot at the new point."
+   },
+   {
+    "shots": [
+     "S13",
+     "S14"
+    ],
+    "frames": [
+     1668,
+     1740,
+     1817
+    ],
+    "severity": "major",
+    "owner": "characters",
+    "title": "The sword looks fully white in S13, dimmer in S14, then white again",
+    "problem": "In S13 f1668, at c~0.72, Dawnedge is lit from tip to guard at ~(255,230,210). That is almost the reserved #FFF3D6, and the grey hilt-side 28% is missing. In S14 f1740 (c~0.76) the blade is a dim pale-gold line, and only at f1817 does the white star appear. Across the cut the charge clock seems to run backward, and S13 steals the first appearance of white-gold that the BIBLE reserves for f1817.",
+    "fix": "Check wc_charge at f1668 and the blade's sheen from the low sun behind it. On the unfilled part (u < 1-c), lower Metallic 0.4->0.1 and raise Roughness 0.5->0.8. Scale the fill emission for S13's exposure 0 (strength ~0.5-0.7 instead of 1.3) so it lands at #F2B35B-#FFD27A. Keep the hilt-side 28% visibly grey with a bright band at the fill front. Re-sample S13: hilt-side pixels dark grey, tip gold, nothing above ~(255,215,150)."
+   },
+   {
+    "shots": [
+     "S02"
+    ],
+    "frames": [
+     170,
+     210,
+     280
+    ],
+    "severity": "major",
+    "owner": "characters",
+    "title": "Ria raising the empty grey blade to the sun doesn't read; Siel's lens steals it",
+    "problem": "The party is ~18 px tall at this scale. Ria's blade is a short, near-vertical stroke that doesn't point at the sun (sun at ~(210,122)) and shows no tip glint. Siel's 2.2 m ring lens, held high and face-on, catches the sun as a large gold disc and is the brightest thing in the party, so viewers will take it for the sun weapon. The empty-sword setup (must-fix 8) is lost, and by f280 the party is out of frame.",
+    "fix": "characters: in S02 Siel carries the ring edge-on and low, as in S08/S10. Ria lifts the blade along the sun's azimuth at 35-45 deg elevation, so its silhouette is a diagonal reaching toward the sun disc in frame. Fire a larger (~3x) pty_shimmer tip glint over f200-230. integrator: start ~35% closer, e.g. key 0 at (-972,-38,2.2), and hold low until local ~85."
+   },
+   {
+    "shots": [
+     "S08"
+    ],
+    "frames": [
+     970,
+     1010,
+     1050
+    ],
+    "severity": "major",
+    "owner": "integrator",
+    "title": "S08 never shows the party entering the plaza and ends on a dome with no scale",
+    "problem": "With smooth interpolation from key 0, the camera has tilted ~9 deg by local 9. At f970 only head tops sit at the bottom edge, Siel's ring 1-2 m from the lens fills the upper-left quarter, and Gorvan's shield sits at the right edge. At f1010 and f1050 the frame holds only the upper ribs against the sky: no drum, gate, ground or party. So 'past the golem debris, out of the smoke, the sun returns and the charge refills to 0.57' is never seen. The castle reveal has no human scale, and in S09 the party is simply already standing in the plaza.",
+    "fix": "Add a hold key (36, (-32.6,-1,1.8), (0,0,1.5)) so the party walks through frame for 1.5 s with Ria's glowing blade and the edge of a G1 debris lobe visible. Then crane to (95, (-26,-1,14), (395,0,190)) so the drum top, gate flame and lower ribs share the frame; leave the spire to S01/S16. A 35 mm lens cannot hold both drum and spire from X=-26 (that needs ~45 deg vertical FOV, about 18-20 mm), so if all of it must fit, change the lens."
+   },
+   {
+    "shots": [
+     "S03"
+    ],
+    "frames": [
+     300,
+     340,
+     380
+    ],
+    "severity": "major",
+    "owner": "integrator",
+    "title": "Southspur and the dish battery upstage the Faded spill; golems hidden",
+    "problem": "From (-487,-650,95) looking at (90,-120,-10), the spur top with all 12 dishes fills ~55% of the frame. The Faded are sparse specks on the right, and at most two golem lumps peek out from behind the dish row. The beat 'they pour over the canyon's west arc, five golem heads rise' doesn't read. The armies builder's raised test still predates the fx dishes, which now hide the golems.",
+    "fix": "Move the camera east of the spur: (-250,-720,95) looking at (110,-70,-10), still 135 mm. By bearing, the spur (~70-82 deg) falls just outside the 15 deg frame (~53-69 deg), and the arc from about theta 160 to 215 deg fills it. Verify by projection, and check that all five golem heads clear the dish row. If the dishes are wanted as a setup, keep them as a sliver at the left edge only."
+   },
+   {
+    "shots": [
+     "S09"
+    ],
+    "frames": [
+     1080,
+     1150,
+     1195
+    ],
+    "severity": "major",
+    "owner": "fx",
+    "title": "Gate fire -> stream -> King causality is too faint",
+    "problem": "At f1080 (local 23) the gate still shows bright white tongues at its base, nearly the same as at f1195 after relighting. At f1150 the 'stream' is a small, diffuse violet glow at the west end of the bridge. A first-time viewer cannot see the gate's fire leave, cross the bridge and become the King. He seems to appear on his own.",
+    "fix": "fx: render FX_FireStream as a 3-5 m tall, bright rolling flame ribbon on the deck centreline (emission >=15, brightest at the head, tongues fading over ~1 s behind it), reaching (55,0) as condensation starts (local 96). castle: drive the visible gate flame cards to <=10% (embers only, dark arch) between local 30 and 120 so the absence reads. Today the base cards stay bright."
+   },
+   {
+    "shots": [
+     "S09"
+    ],
+    "frames": [
+     1195
+    ],
+    "severity": "major",
+    "owner": "demonking",
+    "title": "The King's reveal reads as a dark box with a lantern on top",
+    "problem": "At f1195, the end of his condensation, he is a near-rectangular black block with a dome cage on top against the bright gate, like a shrine or kiosk. The collar cage, arms, claws and staff hardly separate from the cloak. At his first appearance a viewer may not see a being, let alone the antagonist.",
+    "fix": "Make the 4.6 m collar-cage ribs flare clearly beyond the shoulders, with a violet edge emission (~0.5) so they read against the gate. Taper the cloak's top to the 4 m shoulder ring so the outline is a bell, not a rectangle. Hang the right claw hand (0.6 m fingers) outside the cloak at mid-thigh. Hold the 9 m staff ~1 m out from the body on the +Y side so its line reads separately."
+   },
+   {
+    "shots": [
+     "S13"
+    ],
+    "frames": [
+     1620,
+     1668,
+     1720
+    ],
+    "severity": "major",
+    "owner": "demonking",
+    "title": "In S13 the party fronts are lit violet instead of standing as silhouettes",
+    "problem": "The four read as lavender-lit armoured figures with detailed fronts, and Gorvan's shield face carries violet highlights. The frame says the fire still reaches them. That contradicts 'they stand inside his fire shadow' and weakens the image of the sun hanging between shield and blade.",
+    "fix": "Light-link the PARTY collection out of DK_HeadFire for S12-S14 (or zero its diffuse on PARTY), and check that no other unshadowed violet source reaches them. Keep only the sun rim. Target: front-facing party pixels below ~(40,30,50)."
+   },
+   {
+    "shots": [
+     "S16"
+    ],
+    "frames": [
+     1985,
+     2041
+    ],
+    "severity": "major",
+    "owner": "castle",
+    "title": "S16's sunlit cap is missing at fade-in and switches on mid-shot",
+    "problem": "At f1985 (local 16) the upper ribs above z~258 are dark navy with violet seams; pixel (300,120) reads (82,53,68). Only the Band_310 ring is gold. At f2041 the same ribs are gold, (173,120,100). The last light on the castle top is not there when the shot opens, and it looks as if the crack lights the cap. The race to the light loses its goal.",
+    "fix": "_s16_terms on the stone material is not time-gated in code. Check the wc_terminator_h and wc_sun_e attribute values on f1981-1993, and whether the first frame of a multi-frame still run reads stale view-layer attributes. The cap must be gold from local f0. Confirm with single-frame renders of f1981 and f2041 showing the same cap."
+   },
+   {
+    "shots": [
+     "S14"
+    ],
+    "frames": [
+     1740,
+     1817
+    ],
+    "severity": "minor",
+    "owner": "fx",
+    "title": "The relay's first link (sun -> shield) isn't shown, so the beam direction is ambiguous",
+    "problem": "Gorvan's shield is seen nearly edge-on, and no light enters from frame-left, where the sun is. The shield->lens beam is uniform, so it can read as the lens shooting at Gorvan. The lens->tip link and the f1817 white star do read.",
+    "fix": "Add a faint incident shaft from the left edge at Y=-3.0, z~0.7 into the shield, scaled with v and scattered by the haze. Put a hot specular bloom on the shield's face, and let the shield->lens beam fade in brightness from the shield end to the lens end."
+   },
+   {
+    "shots": [
+     "S05"
+    ],
+    "frames": [
+     625
+    ],
+    "severity": "minor",
+    "owner": "integrator",
+    "title": "The cavalry flank charge is two thin streaks at the top edge",
+    "problem": "At f625 the two wedges show only as diagonal tan dot-lines at the top-left. The impact point (-330,+260) sits at the frame's top edge, with no impact dust, so the flank charge doesn't read as an event.",
+    "fix": "Key the orbit target from (-347,60,0) to (-345,150,0) over f590-630 (cameras.py needs keyed orbit targets). fx: add an impact dust burst at (-330,260) from f625, leaning +X."
+   },
+   {
+    "shots": [
+     "S06",
+     "S08"
+    ],
+    "frames": [
+     740,
+     782,
+     830,
+     970
+    ],
+    "severity": "minor",
+    "owner": "characters",
+    "title": "Siel's ring intrudes on the frame in S06 and S08",
+    "problem": "In every S06 frame the ring is cut by the top edge and reads as a stray arc over the party. At S08 f970 it sits 1-2 m from the lens and fills the upper-left quarter.",
+    "fix": "S06: carry the staff lower (ring centre <=2.6 m) or tilted back so the ring stays below the top of frame. S08: hold the ring edge-on on the +Y side, as the report says was intended."
+   },
+   {
+    "shots": [
+     "S06"
+    ],
+    "frames": [
+     740
+    ],
+    "severity": "minor",
+    "owner": "fx",
+    "title": "S06's corridor floor reads as cracked salt, not as the burnt path",
+    "problem": "In S05 the burnt path is a black lane. At S06 f740 (sunlit) the ground the party runs on is mid-tan, ~(90,48,2), with the world's salt polygon cracks clearly visible. It looks like the same crust as S02, so 'running the burned corridor' is lost.",
+    "fix": "In S06, drop the burnt-path decal albedo to ~#1E1A18 with roughness 0.95, and mask the world's salt polygon bump inside |Y|<=12. Keep the fused-glass glints sparse."
+   },
+   {
+    "shots": [
+     "S16"
+    ],
+    "frames": [
+     2041,
+     2090
+    ],
+    "severity": "minor",
+    "owner": "castle",
+    "title": "The cracks don't flare when they enter the sunlit band",
+    "problem": "At f2041 and f2090 the cracks inside the gold cap are thin pale lines of nearly the same hue and value as the sunband (#FFD27A on #F2B35B), so 'it brightens 3x when it meets the light' reads as the crack dissolving into the gold.",
+    "fix": "Lower the cap's sunband gain (x20 -> x12) or push crack emission in the band to ~5x with a whiter core. Add a ~0.5 s brightness pop where the tip crosses h (local 70-82)."
+   },
+   {
+    "shots": [
+     "S01"
+    ],
+    "frames": [
+     100,
+     140
+    ],
+    "severity": "minor",
+    "owner": "integrator",
+    "title": "The allied army leaves the frame after ~2.5 s",
+    "problem": "At f60 the army shows as cream bars at the bottom edge. By f100 and f140 the tilt-up has pushed it out of frame, so the castle has no scale reference while it wakes ('7,000 dots at the bottom of frame').",
+    "fix": "Tilt less: target z 210 -> 216 instead of 220 -> 245. The army (~0.75 deg below horizontal) stays ~0.2 deg inside the bottom edge, and the finial (5.09 deg up) stays inside the top (vertical half-FOV 3.19 deg at 135 mm)."
+   },
+   {
+    "shots": [
+     "S09"
+    ],
+    "frames": [
+     1080,
+     1150,
+     1195
+    ],
+    "severity": "minor",
+    "owner": "integrator",
+    "title": "Ria is cut by the left edge for all of S09",
+    "problem": "Since the y -2 -> -5.5 change, Ria is outside the left edge (about 20.5 deg off-axis against a 19.8 deg half-FOV). Gorvan's back and shield dominate the left foreground while the protagonist is cropped.",
+    "fix": "Move the camera to (-23,-4.5,1.7). Ria lands ~15.8 deg off-axis, inside the frame, and the line to the King still clears the edge of Gorvan's shield by ~0.9 m."
+   },
+   {
+    "shots": [
+     "S01"
+    ],
+    "frames": [
+     100,
+     140
+    ],
+    "severity": "minor",
+    "owner": "fx",
+    "title": "Crows leaving the ribs don't read",
+    "problem": "The crows that should take off as the seam passes them are invisible: at most a few pale specks near the rib edges, the same tone as the hazy cage.",
+    "fix": "Make the crows dark (#2A2630) so they read against the pale cage, and raise their wingspan to ~3 m. Stagger take-off bursts so each burst reads as a flock leaving the rib just as the violet seam passes."
+   },
+   {
+    "shots": [
+     "S16"
+    ],
+    "frames": [
+     1985,
+     2041,
+     2090
+    ],
+    "severity": "minor",
+    "owner": "fx",
+    "title": "Persistent traces and the frozen armies vanish in the final shot",
+    "problem": "The 24x340 m burnt path isn't visible as a dark line, and the armies are invisible apart from a few golem silhouettes. 'Both armies frozen facing the threshold' and the R4 traces don't carry into S16; only the spent dishes on the spur read.",
+    "fix": "fx: raise the burnt path's contrast against the plain in S16 (a darker decal, plus a faint cold rim from the sky). armies: give the far cards a faint violet/cream rim (emission ~0.05) so the two bands read as masses."
+   },
+   {
+    "shots": [
+     "S10"
+    ],
+    "frames": [
+     1210,
+     1260,
+     1315
+    ],
+    "severity": "minor",
+    "owner": "integrator",
+    "title": "The violet band east of the King is barely in frame",
+    "problem": "The King's train covers X 57.7-64.5 and the frame ends at X=75, so his fire-lit sun shadow shows only on 10 m of bridge deck, as a slightly darker strip. The key image's second band is missing.",
+    "fix": "Shift the S10 camera to (32,0,140), giving a frame of X -18...82. The party stays at x~100-140 px, and 17 m of violet band shows on the bridge."
+   }
+  ],
+  "strengths": [
+   "The burnt path is one clear chain of cause and effect: in S04 the beams sweep right to left and leave a dark line and smoke; in S05 it is the black lane splitting the horde; in S12 it is the dark strip with ash heaps and the two G1 debris lobes on the horizon.",
+   "S09's lighting shows the cause: before the King exists the party's shadows are violet and lit by the gate, with no gold band (f1080); once he condenses, the gold band springs from his feet toward the camera (f1195). The King visibly creates the band act IV depends on.",
+   "S13's composition works: the half-sunk sun sits on the ridge exactly between Gorvan's shield and Ria's raised blade, with the halted armies along the horizon. Keep it.",
+   "Screen geography holds across S10 (top-down), S11 (side), S12/S13 (reverses) and S14/S15: party west and screen-left, King east and screen-right, Gorvan the south-most figure (bottom in S10, nearest in S11). The sun is always west and low, and shadows always point east.",
+   "S01's violet seams crawl down the ribs from the lit lantern (f60 -> f100 -> f140) and the gate lights at f140. S16 reuses the same frontal cage silhouette in the dark, a strong bookend.",
+   "The climax chain mostly reads: shield -> lens -> tip, then the first white-gold star at f1817; S15's gold afterimages, light trail and permanent footprints run left to right into the King, then the flash and black. S11's ward arcs set up the barrier that S15 breaks."
+  ]
+ },
+ {
+  "lens": "Cinematography and art direction: composition and framing, exposure and contrast per shot, palette against BIBLE §3, silhouette readability, material read, scale and depth, the castle as a stone lantern, and originality. All 49 r2 stills reviewed, with enlarged crops and luma percentiles measured with PIL; I edited no project files.",
+  "issues": [
+   {
+    "shots": [
+     "S03"
+    ],
+    "frames": [
+     300,
+     340,
+     380
+    ],
+    "severity": "blocker",
+    "owner": "integrator",
+    "title": "S03: the Southspur and its dishes fill the frame, so the Faded spill and the golem heads never show",
+    "problem": "The sightline from (-487,-650,95) to (90,-120,-10) runs over the Southspur's south edge. At 135 mm the cliff block and the 12 dishes fill the left two-thirds and the bottom of the frame, and the top edge slices the castle drum. The canyon's west arc is a thin strip behind the cliff. The Faded are evenly scattered specks on the plain. None of the three frames shows a spill over a rim or any golem head. The frame is also flat: p1 luma is 80/255.",
+    "fix": "Move both keys off the Southspur line: camera (-560,-250,50), target (90,-120,-10), 135 mm. The Southspur centre is then about 18 deg off-axis (half-FOV 7.6 deg), so it leaves the frame, and the SW rim sits at frame centre with open plain in front for the spill. Pair this with the armies crowd-density fix (issue 'Crowds read as pin grids and specks')."
+   },
+   {
+    "shots": [
+     "S05"
+    ],
+    "frames": [
+     529,
+     625,
+     700
+    ],
+    "severity": "blocker",
+    "owner": "integrator",
+    "title": "S05: neither the central contact nor the cavalry wedge reads from 180 m up",
+    "problem": "The frame is a beige-orange monotone (luma p1 60, p99 140, max 165). The allied blocks read as pin grids, the Faded as a speckled carpet, and the burnt path as a dark band. At f529 the contact makes no visible dust. At f625 the cavalry wedge is a thin line in the top 15% of the frame, about 560 m from the camera, and does not read as a charge. Both scripted beats are lost; only the scale of the two armies reads.",
+    "fix": "Orbit radius 300 -> 240, z 180 -> 120, target (-347,60,0) -> (-340,120,0), keep th -110 -> -74. The contact point (-347,0) then sits about 65% below centre at f529, and the cavalry impact point (-330,260) sits about 40% above centre at f625, both inside the 35 mm vertical FOV. Pair with taller, opaque fx contact dust (15-25 m high) and a dust plume trailing the wedge so it reads at 500 m. Put S05 in the grade table (issue 'No black point')."
+   },
+   {
+    "shots": [
+     "S02"
+    ],
+    "frames": [
+     170,
+     210,
+     280
+    ],
+    "severity": "blocker",
+    "owner": "integrator",
+    "title": "S02: Ria's grey blade raised to the sun is unreadable",
+    "problem": "The party stands 30 m in front of a 28 mm lens and is about 35 px tall at draft scale. The blade cannot be seen and there is no gold glint at the tip (c=0.004), so the empty-blade setup (BIBLE must-fix 8) is lost. The only legible shapes are Siel's lens, which reads as an orange lollipop, and Gorvan's shield, which reads as a black slab. The crane ends at f280 framed on empty sand between shield blocks.",
+    "fix": "Keys 0 and 66: camera (-981,-33,1.5), target (-1100,-27,13). This puts the camera 9 m behind Ria on her sun axis (Y about -32). The raised blade (about 7 deg up from 1.5 m) then crosses the sun disc (e about 6.7 deg), and Ria fills about 37% of the frame height. Keep the crane to key 143 but change the end target (-1060,0,-5) -> (-1046,-40.8,0), the centre of the near shield block."
+   },
+   {
+    "shots": [
+     "S01",
+     "S03",
+     "S05",
+     "S06",
+     "S11",
+     "S12",
+     "S14",
+     "S15",
+     "S16"
+    ],
+    "frames": [
+     60,
+     100,
+     140,
+     340,
+     625,
+     782,
+     830,
+     1420,
+     1540,
+     1817,
+     1924,
+     2041
+    ],
+    "severity": "major",
+    "owner": "integrator",
+    "title": "No black point or highlights in most shots; S06 crushes to black",
+    "problem": "BIBLE §3 requires a black point near #0D0D10 and a highlight in every key frame. Measured luma p1/p99: S01 123/169 (the opening castle #987C74 against sky #A392A2, a milky ghost), S03 80/240, S05 60/140, S12 45/171, S16 44/190, S14 18/141, S11 11/155 (only the canyon is dark; the plaza is a lilac mid-tone). The opposite happens in S06 f782/f830: p5 is 4 and the median 21-28, so the bottom 45% of the frame is pure black and the party's legs vanish. render.build_compositor has haze, glare, dispersion and vignette but no grade. haze_max 0.92 lets S01's castle reach 80-90% fog. In S15 the +4 EV flash is lavender-white (mean #C3BCE0), not the white-gold #FFF3D6.",
+    "fix": "Add a per-shot Color Balance (Offset/Power/Slope, scene-linear) after the vignette, tuned until checks.py reports p1 <= 15 and p99 >= 215. Starting values (offset/slope): S01 -0.06/1.35, S03 -0.04/1.2, S05 -0.035/1.25, S12 -0.025/1.15, S16 -0.03/1.1, S11 -0.02/1.15. S01: cap haze_max at 0.6 for CASTLE, and change the start target (395,0,220) -> (395,0,205) so the army band sits fully above the bottom edge as a scale cue for f0-100. World can also lower the FogBox emission term from 0.45 to 0.25 for acts I and II. S06: key exposure -0.5 -> +0.3 EV from local f30 to f119. S14: exposure 0 -> -0.8 EV. S15: key a gain of (1.0, 0.95, 0.84) on f48-53 so the flash reads #FFF3D6."
+   },
+   {
+    "shots": [
+     "S09",
+     "S11",
+     "S12",
+     "S15"
+    ],
+    "frames": [
+     1195,
+     1420,
+     1540,
+     1595,
+     1880,
+     1912
+    ],
+    "severity": "major",
+    "owner": "demonking",
+    "title": "The King reads as a box with a birdcage on top; the hand raise is invisible",
+    "problem": "The cloak falls from the shoulders as a straight trapezoid, the collar cage reads as one dome with the head cage, and there are no arm or leg lines, so the King looks like a kiosk or shrine (S09 f1195, S15 f1880). From behind in S12 he is a fuzzy navy block: the 3,200 slate scales read as terry cloth or carpet, and the #7A4BD1 edge glow is invisible. The f24-60 right-hand raise cannot be seen because no arm leaves the cloak; only the staff shows. The ward arcs in S11 read as a cyan-white glass force field.",
+    "fix": "DK_Mantle: use the full 4.6 m width, flare the 6 ribs 30-40 deg outward above the shoulder line, and leave a 0.4 m neck gap before DK_HeadCage so head and shoulders separate. Split DK_Cloak at the front from the chest down (two panels, about 1.2 m apart) so the 3.2 m legs show. Bring the right arm outside the cloak; in S12 raise it to about 100 deg so the hand clears the body outline by at least 1.5 m against the lit plaza. Hold the staff 1.2 m off the body. Scales: less tilt jitter, roughness 0.35 with sheen, edge glow 0.5 -> 1.5. DK_Ward: emission #8A5CFF/#9B6BFF with no white core."
+   },
+   {
+    "shots": [
+     "S07",
+     "S08",
+     "S09"
+    ],
+    "frames": [
+     870,
+     896,
+     955,
+     1010,
+     1050,
+     1080,
+     1150,
+     1195
+    ],
+    "severity": "major",
+    "owner": "castle",
+    "title": "Sunlit castle reads as wood or terracotta, not dark basalt",
+    "problem": "The drum renders #A16451 to #C07C74. The vertical soot-run noise in _stone (streak vector z stretched x17, tone -0.45/+0.35) reads as wood grain. In S08 f1010-1050 the ribs look like bent wooden staves of a barrel or birdcage. Up close, the giant stone lantern turns into a wooden cage.",
+    "fix": "In _stone: streak vector (0.5,0.5,0.03) -> (0.25,0.25,0.12) and tone weights 0.45/0.35 -> 0.15/0.10. M_Basalt base #2A2630 -> #1E1B22: vertical faces get 16-30x the ground's irradiance, so the value has to drop. Add voussoir joints on each VK_Rib every 7 m (a 0.3 m dark groove driven by the rib's length UV), and stronger horizontal coursing on VK_Drum (mortar 0.06, darker), so the masonry reads as stacked blocks."
+   },
+   {
+    "shots": [
+     "S13"
+    ],
+    "frames": [
+     1620,
+     1668,
+     1720
+    ],
+    "severity": "major",
+    "owner": "integrator",
+    "title": "S13: the party is lit lavender instead of reading as silhouettes against the half sun",
+    "problem": "BIBLE: the party stands in the King's fire shadow and reads as pure silhouette. In the stills their fronts are lit: Ria's chest #B3A8E9, Siel's robe violet, Ine blue-violet. They read as plastic figurines, and Ria's moulded cuirass reads as a bare torso. The S13 log shows the DK_HeadFire light-link applied (= True), so the remaining front light is bounce (fast GI) from the fire-lit plaza and its reflection in metallic armour.",
+    "fix": "For S13 only, set ee.use_fast_gi = False (or a fast-GI distance of about 2 m). Ask characters for armour roughness >= 0.45 and metallic about 0.6. Target: front luminance of the figures at most 0.1 of the sky behind them, with only the sun rim and the blade edge bright."
+   },
+   {
+    "shots": [
+     "S06",
+     "S07",
+     "S09",
+     "S11",
+     "S13"
+    ],
+    "frames": [
+     740,
+     782,
+     870,
+     1080,
+     1420,
+     1668
+    ],
+    "severity": "major",
+    "owner": "characters",
+    "title": "Gorvan's tower shield reads as a featureless door or fridge slab",
+    "problem": "In S13 the shield is the largest object in the key frame and reads as a glossy black cabinet (#0F0305) with white straps, like a phone booth. From behind (S09) it is a beige gravestone, and in S06/S07 a black rectangle. Gorvan himself is hidden behind it, so his 'largest square silhouette' is only a box.",
+    "fix": "Front: convex bronze with a raised boss and a hex rim, roughness 0.08 -> 0.18 with a patina mask so it carries the warm sky instead of going black. Taper the bottom to a blunt point. Lower it so the helm and the 0.5 m pauldrons clear the top by about 0.3 m in S09/S11/S13 (height 2.4 -> 2.1, or plant it lower and tilt it 15 deg). Back: dark #4A3528 boards, straps and rivets."
+   },
+   {
+    "shots": [
+     "S14"
+    ],
+    "frames": [
+     1740,
+     1817,
+     1865
+    ],
+    "severity": "major",
+    "owner": "integrator",
+    "title": "S14: the climax relay is small, centred and pastel",
+    "problem": "The figures are about 55 px tall at draft scale and the blade about 15 px. The horizon sits dead centre, and about 80% of the frame is flat violet floor and mauve sky. Act V calls for dark indigo (#14121F) with the blade as the first white-gold, but the frame is mid lavender (ground #644396, sky #A66F69, p99 141), so the f1817 payoff is a small white tick.",
+    "fix": "Camera (2,-34,1.8) -> (1.6,-20,1.6), target (1.6,0,2.3). The frame then covers X -5.6 to 8.8, the figures are about 28% of the frame height, and the tip at Z 3.0 sits in the upper third. Exposure 0 -> -0.8 EV so only the c=1 blade and the relay beam clip. The drain-front entry at X 14 leaves the frame; move that cue to the start of S15."
+   },
+   {
+    "shots": [
+     "S16"
+    ],
+    "frames": [
+     2041,
+     2090
+    ],
+    "severity": "major",
+    "owner": "castle",
+    "title": "S16: the gold cracks read as fairy lights on a Christmas tree",
+    "problem": "The cracks are a dense Voronoi web over the central needle and alternate ribs. The triangular needle becomes a lit lattice inside the cage, so the image reads as a Christmas tree in a birdcage. The crack 'racing up from the gate' at 120 m/s has no leading edge.",
+    "fix": "In _s16_terms: drop the v2 (3.8 m) term. v1 cell 11 m -> 24 m, line width 0.045 -> 0.02. Multiply the crack term by 0.2 on VK_Needles, keeping it on the drum, the 2-3 west ribs nearest the gate axis, and the spire. Raise the tip gain 14 -> 40 and dim the trail to 0.35 more than 40 m below crack_z, so a bright head climbs and the trail fades."
+   },
+   {
+    "shots": [
+     "S16"
+    ],
+    "frames": [
+     1985,
+     2041
+    ],
+    "severity": "major",
+    "owner": "castle",
+    "title": "S16: the sunlit gold cap is missing at the start of the shot",
+    "problem": "At f1985 (local 16) the upper ribs above the terminator are violet-blue; only the z 310 bronze band and the lantern cage are gold. By f2041 the whole upper dome is gold. The terminator only moves from about 258.6 to 261, and BIBLE says z > 258 is gold from the fade-in, so the cap should look the same throughout. It is the anchor of the final image and must not switch on mid-shot.",
+    "fix": "Check the keyed wc_sun_e and wc_terminator_h that M_Basalt reads (Attribute, VIEW_LAYER) over f1969-2000, and confirm that the sunband term (ndl x band x 20 x (0.35 + 0.65 x shell)) has no hidden dependency on wc_crack_z or the crack keys. Render f1975 and f2041 at 25% and compare: the cap must match."
+   },
+   {
+    "shots": [
+     "S01",
+     "S03",
+     "S04"
+    ],
+    "frames": [
+     300,
+     340,
+     380,
+     400,
+     430,
+     470
+    ],
+    "severity": "major",
+    "owner": "fx",
+    "title": "The sunglass dishes read as archery targets or satellite dishes",
+    "problem": "In S03, FX_Dish shows cream concentric rings and radial spokes on an A-frame easel, so it reads as an archery target or wagon wheel. In S04 it is dark brown with spokes and reads as a radar or satellite dish, a modern-tech look. Nothing suggests a concave sunglass mirror, and the facets are matte before firing. In S01 the dishes are two floating orange balls.",
+    "fix": "Facets: metallic 1, roughness 0.04, tint #B07A3A, reflecting the sky (dark when idle, hot #FFE2A8 glints when firing). Remove the radial spoke and concentric ring lines and keep only thin dark facet seams. Bronze rim #8C6A3A with a #3F7A6A patina mask. Replace the A-frame with a hex stone or bronze yoke on a turntable."
+   },
+   {
+    "shots": [
+     "S06"
+    ],
+    "frames": [
+     740,
+     782
+    ],
+    "severity": "major",
+    "owner": "fx",
+    "title": "S06: the flare blooms where the sun was, so it reads as the sun breaking through",
+    "problem": "At f782 the flare is a white disc about 10 px right of and 30 px above the sun's position at f740, almost exactly the sun's screen spot. The beat reads as 'the sun comes back through the smoke', the opposite of 'smoke covers the sun and Ine's flare lights the smoke from inside'. The sun itself is a 4 px dot at f740, so the cover beat is already weak.",
+    "fix": "Put the burst off the sun axis: about 30 m ahead of Ine, 12-15 m north (+Y, which is screen right in this camera) and 20 m up, inside the right-hand lobe of the smoke column, at least 80 px (draft scale) from the sun. Keep 400 W but raise the radius 0.1 -> 1.0 m and decay over 0.8 s so the column glows from within (#F4F1FF)."
+   },
+   {
+    "shots": [
+     "S08"
+    ],
+    "frames": [
+     970,
+     1010,
+     1050
+    ],
+    "severity": "major",
+    "owner": "integrator",
+    "title": "S08: the shot opens blocked by Siel's lens and ends without the drum",
+    "problem": "At f970 the camera (y -1) is inside the party, so Siel's lens, 1-2 m away, is a dark blurred ellipse over the left third and Gorvan's shield is a beige block at the right edge. No golem debris or smoke edge is in view. At f1010-1050 the tilt ends on ribs only: the drum is below the frame and the lantern is a speck. At 35 mm the 'drum, ribs and spire in one frame' reveal, and the scale it gives, never happens.",
+    "fix": "Move both keys to y -6 (beside the party, in 3/4 view). Lens 35 -> 18 mm and end target (395,0,300) -> (395,0,200). From (-26,-6,14) this frames about 1-46 deg of elevation, z about 22-458 m at the castle, so drum, ribs, lantern and finial all stand in the last frame."
+   },
+   {
+    "shots": [
+     "S12"
+    ],
+    "frames": [
+     1520,
+     1540,
+     1595
+    ],
+    "severity": "major",
+    "owner": "integrator",
+    "title": "S12: the King is cut at the bottom and the horizon golems at the top",
+    "problem": "The King shows only his cage head and upper cloak above the bottom edge, so the f24-60 hand raise has no room to read. Three golems on the horizon are cut through the body by the top edge. The fingers and the pulse read well, but the framing around them is cramped.",
+    "fix": "Lens 28 -> 24 mm with the same camera and target. Vertical half-FOV goes 15.0 -> 17.4 deg, so the frame spans -0.6 to 34.2 deg of depression: the King's feet (31.5 deg) clear the bottom and the golems (0.5-2.9 deg) sit fully inside the top."
+   },
+   {
+    "shots": [
+     "S11"
+    ],
+    "frames": [
+     1330,
+     1420,
+     1505
+    ],
+    "severity": "major",
+    "owner": "integrator",
+    "title": "S11: the 8 s stillness shot is tiny subjects at the edges of an empty lilac plaza",
+    "problem": "The party (x about 50-90) and the King (x about 690-735) are about 20 px tall at the frame edges. The gold band with the black fingers is a 15 px brown strip. The lower 40% is empty lilac paving and the top right is a black canyon void. There is no highlight (p99 155), so the longest held shot has no strong graphic image.",
+    "fix": "Camera (27,-50,20) -> (27,-44,35), target (27,0,2). The frame width stays about 70 m (X -8 to 62) but the view is 37 deg down instead of 22 deg, so the band and fingers are about 1.6x taller on screen and the plaza replaces the sky and canyon. Then grade as in the black-point issue."
+   },
+   {
+    "shots": [
+     "S07",
+     "S08",
+     "S16"
+    ],
+    "frames": [
+     870,
+     955,
+     1010,
+     1985
+    ],
+    "severity": "major",
+    "owner": "castle",
+    "title": "The needle towers read as fairy-tale turrets inside a birdcage",
+    "problem": "The 7 needles have galleries at 0.8H and hex-pyramid caps. Seen through the ribs (S07 f870, S08, S16) they read as the turrets of a European storybook castle inside a cage. That drifts toward the avoid list (Gothic, crown spires) and dilutes the lantern, hex and needle motif.",
+    "fix": "In needle_rings, drop the four gallery entries at 0.80H and replace the 0.86H -> H pyramid with a long taper: (0.70H, 0.80), (0.92H, 0.20), (H, 0.0), so each tower reads as a needle. Optionally add an open 6-bar hex ring at 0.75H with #7A4BD1 seam glow to repeat the lantern."
+   },
+   {
+    "shots": [
+     "S07",
+     "S04",
+     "S05"
+    ],
+    "frames": [
+     870,
+     896,
+     955,
+     430,
+     529
+    ],
+    "severity": "major",
+    "owner": "armies",
+    "title": "Golem G1 reads as tan clay or cookie dough; at a distance golems read as little robots",
+    "problem": "G1's rocks are smooth, rounded, warm lumps (#945645), so the 18 m golem loses menace and weight. In S04 and S05 the golems read as boxy robots with a chest light.",
+    "fix": "Use angular fractured boulders (Voronoi-cut cubes, 0.1 m bevel, flat faces). Albedo #1E1C22 (Faded charcoal) with a salt crust on up-facing faces and roughness 0.9. Violet crack emission 1.0 -> 2.5 so it holds against the orange light. Hunch the torso 15 deg forward so the shoulder mass leads the silhouette."
+   },
+   {
+    "shots": [
+     "S02",
+     "S03",
+     "S04",
+     "S05"
+    ],
+    "frames": [
+     170,
+     280,
+     340,
+     400,
+     529,
+     625
+    ],
+    "severity": "major",
+    "owner": "armies",
+    "title": "Crowds read as pin grids (allies) and scattered specks (Faded)",
+    "problem": "The allied blocks are perfect grids: identical spacing, heading and pose, spears like pins, shields as matte mustard dots with no mirror glints. This gives a tabletop or RTS look, and the S02 beat of the shield wall flashing in the sun is missing. The Faded read as sparse specks like flies on a cloth (S03, S04, S05), not a flood.",
+    "fix": "Jitter each agent's position by +-0.3 m, heading by +-6 deg and height by +-4%, and offset pose phase. Shield roughness 0.12 -> 0.04 and tilt 14 +- 4 deg so a fraction of shields throw the sun into the S02 crane. Faded: cluster with a noise mask (3x density in the spill band near the rim, thinner behind), scale +10%, and replace the 2-tri cards with a 3-pose silhouette atlas."
+   },
+   {
+    "shots": [
+     "S09",
+     "S13",
+     "S07"
+    ],
+    "frames": [
+     1080,
+     1150,
+     1668,
+     870
+    ],
+    "severity": "major",
+    "owner": "characters",
+    "title": "Party materials look like toys: chrome-robot Gorvan, lime skirt, moulded cuirass",
+    "problem": "Gorvan's polished bronze body clips to #FEF0E2 and, with the box helm, reads as a chrome robot. His skirt is lime #B2B55C instead of teal #1F5C5A. Ria's cuirass is moulded to the body and reads as a bare torso when front-lit (S13). Siel's saffron robe reads as a smooth cone or bollard (S07 f870).",
+    "fix": "Gorvan: armour roughness 0.12 -> 0.40, bronze only on pauldrons, helm and trim, and a teal #1F5C5A gambeson with bump-mapped mail on the torso and skirt. Ria: a belted cream #EDE3CF tabard over the cuirass to break the moulded chest. Siel: the high collar from the BIBLE plus 2-3 vertical fold displacements on the robe."
+   },
+   {
+    "shots": [
+     "S14",
+     "S02",
+     "S06",
+     "S08"
+    ],
+    "frames": [
+     1817,
+     210,
+     740,
+     970
+    ],
+    "severity": "major",
+    "owner": "characters",
+    "title": "Siel's lens renders as an opaque disc, so the relay looks like two shields",
+    "problem": "In S14 the ring lens is an opaque mirror-like disc (#D8BB99), so 'shield reflects, lens focuses' does not read. In S02 it is an orange lollipop. In S06 the top edge cuts its ring for the whole shot, and in S08 f970 it fills the left third of the frame.",
+    "fix": "Make it thin glass: Principled transmission 1, IOR 1.5, roughness 0, with a thin bronze ring. Raytracing is already on in S14, so the background should show through it. Ask fx for a visible converging cone from the lens to tip T. In S06, carry the staff tilted 25 deg forward so the ring stays below the top edge."
+   },
+   {
+    "shots": [
+     "S13",
+     "S12",
+     "S14"
+    ],
+    "frames": [
+     1620,
+     1668,
+     1720,
+     1595,
+     1865
+    ],
+    "severity": "major",
+    "owner": "fx",
+    "title": "The grey drain strip creeping toward Ria never reads",
+    "problem": "In S13 the bottom of the frame shows only a gold band and a black wedge. The strip lies 14-17 m from a 180 mm f/2.8 lens focused at 40 m, so it is defocused grey on defocused gold. No grey strip is visible in S12 or S14 either, so the contact -> drain -> Ria's spot chain (BIBLE must-fix 7) is lost on screen. The row of golden bokeh dots on the S13 horizon (likely fused-glass glints) reads as distant city lights.",
+    "fix": "Drain: #8C8C8C with a +0.3 value lift over the gold, a hard 5 cm dark edge on both sides, width 1.2 -> 1.6 m in S13, and a slow scrolling ash shimmer at the head so it reads even when defocused. Cap the far burnt-path glints in S13 at 0.3 of their current strength."
+   },
+   {
+    "shots": [
+     "S01",
+     "S07",
+     "S09",
+     "S15",
+     "S16"
+    ],
+    "frames": [
+     100,
+     140,
+     870,
+     1150,
+     1880,
+     1985
+    ],
+    "severity": "minor",
+    "owner": "castle",
+    "title": "Seams and flames clip to lavender-white and read as neon tubes",
+    "problem": "Seams render #CDC2EC in S01 and #AD8CCD in S09, and the gate flame #B3A5E8. On the flat sunlit drum they read as vertical neon tubes on sci-fi architecture, and the #7A4BD1 violet is lost. The lantern flame reads white in S01 and S16.",
+    "fix": "M_Seam: emission x0.5 and a more saturated base (#6A3BD1) so AgX keeps the hue; add a soft falloff in the seam gap instead of a flat strip. VK_GateFlame and VK_LanternFlame cards -1 EV, colour #8A5CFF/#9B6BFF with only a small #E6D6FF core."
+   },
+   {
+    "shots": [
+     "S09"
+    ],
+    "frames": [
+     1080,
+     1150,
+     1195
+    ],
+    "severity": "minor",
+    "owner": "integrator",
+    "title": "S09: Ria is a sliver cut by the left edge",
+    "problem": "In all three frames Ria is a 15 px sliver at the left edge: from (-22,-5.5) she is 20.5 deg off the King axis, against a 19.8 deg half-FOV. Gorvan and his shield take the left quarter, so the party reads as one man and a slab.",
+    "fix": "Target (55,0,4) -> (55,6,4). The King lands right of centre (about x 466 of 768), Gorvan at about 236, and Ria fully in at about 76, so all four shadows lead to the King."
+   },
+   {
+    "shots": [
+     "S10"
+    ],
+    "frames": [
+     1210,
+     1260,
+     1315
+    ],
+    "severity": "minor",
+    "owner": "integrator",
+    "title": "S10 key image: the gold band reads brown and the violet band is cut off",
+    "problem": "The sun-only band renders #874400, darker than the lilac plaza (#A86A97), so 'gold band' reads as 'shadow'. Only 10 m of the violet band on the bridge deck shows at the right edge, and the left fifth of the frame is the black end of the burnt path.",
+    "fix": "Camera (25,0,140) -> (42,0,175) at 50 mm: the frame covers X -21 to 105 and Y +-26, so about 50 m of the violet band is in. Add a hue-selective grade for S10-S12 (+20% saturation, +10% value on 25-45 deg hues) so the band reads gold, not mud."
+   }
+  ],
+  "strengths": [
+   "S16 f1985-2090: a dark basalt drum, violet seams and a gold cap above the terminator. The castle reads unmistakably as a giant stone lantern with an original silhouette (onion cage closing on a hex lantern and needle; no eye, spike or crown).",
+   "S01 f60-140: the rib cage reads as a lantern at 4.5 km, and the seam descent down the ribs to the gate flame at f140 is clearly legible, so the ignition beat works.",
+   "The shadow physics carry the story: four black fingers inside the gold band reaching the King's feet (S10), the violet pulse dots running back along them (S12 f1540), and the long party shadows leading the eye to the King (S09).",
+   "S13 composition: the half-sunk sun between Gorvan's shield and Ria's raised blade at chest height, with telephoto compression and the best contrast in the film (luma p1 3, p99 230).",
+   "S04 f430-470: twelve beams converge into one sweeping spot, with the burnt path and the +X-leaning smoke behind it. Cause and effect read in a single locked frame.",
+   "S07: the shield-to-heart beam crossing the frame diagonally and the heart bursting with chain links at f955 make the first 'sunlight beats violet' proof clear; the S15 dash with afterimages left to right keeps the screen-direction rule."
+  ]
+ },
+ {
+  "lens": "TECHNICAL CORRECTNESS: rendering artifacts, overblown emission, geometry, light physics against the sun at 270 deg / 1-7 deg and the gate fire at (215,0,20), framing and consistency within each shot. Checked by pixel probes on the r2 stills plus the clock, render and module code.",
+  "issues": [
+   {
+    "shots": [
+     "S13"
+    ],
+    "frames": [
+     1620,
+     1668,
+     1720
+    ],
+    "severity": "major",
+    "owner": "integrator",
+    "title": "S13 party and Gorvan's shield are lit by the gate fire instead of reading as silhouettes",
+    "problem": "In all three frames the party is lit lavender-white from the camera side: Ria's chest and hood (198,190,244), Ine, Siel's robe, and Gorvan's shield (frame bars 250,225,246, centre streak 255,247,255). The log says PARTY is already excluded from DK_HeadFire (480 W is negligible anyway), so the light is VK_GateFire_Key at 12.5 MW. The ray from (215,0,20) to a chest at (0,0,1.3) passes the King at z≈6.1 m. At that height there is only the 1 m open head cage and the collar ribs, which are open toward the party. So the King's fire shadow covers the legs and the ground (the gold band is correct) but not the upper bodies. BIBLE S13 asks for full silhouettes, and the shield is now the brightest object in frame, competing with the half sun.",
+    "fix": "In render.finish for S13, also exclude PARTY from VK_GateFire_Key. castle.py already gives that light a receiver collection (it excludes castle objects), so add PARTY as an EXCLUDE child of that existing collection rather than calling light_exclude, which would replace it. Alternative that also keeps S12/S14 physical: demonking adds a shadow-only proxy (visible_camera=False) filling the head and collar silhouette, about 4.6 m wide from z 5.2 to 7.2. Re-render f1668: the four figures should go near-black with only a sun rim."
+   },
+   {
+    "shots": [
+     "S16"
+    ],
+    "frames": [
+     1985,
+     2041
+    ],
+    "severity": "major",
+    "owner": "castle",
+    "title": "S16 stone sunband is missing until f1993, then pops on in one frame (NaN)",
+    "problem": "At f1985 the stone ribs above the terminator are dark navy (pixel 330,110, z≈281: 56,35,51). Only the bronze band at 310 and the lantern cage are gold. By f2041 the same pixel is gold (179,112,81), although the terminator stays at 258-261 m. The full, fix1 and r2 passes all agree. Cause: castle.py:605 computes tip = on*exp((pz-cz)/9). Before S16_CRACK_START (global 1993), wc_crack_z = -10000, so exp(~1140) = inf and 0*inf = NaN. That NaN wipes the whole emission sum (sunband + crack) on every M_Basalt surface for local f0-23, and the gold cap appears all at once at f1993.",
+    "fix": "At castle.py:605, clamp the exponent: insert Math MINIMUM((pz-cz)/9, 0) before EXPONENT, or feed max(wc_crack_z, -50) into the crack terms. Re-render f1985 and f1993: the rib cap above z≈258 should be gold in both, with no pop."
+   },
+   {
+    "shots": [
+     "S10",
+     "S11"
+    ],
+    "frames": [
+     1210,
+     1260,
+     1315
+    ],
+    "severity": "major",
+    "owner": "world",
+    "title": "Key image: only Gorvan's finger reads as long and black; Ria's fades out by X≈23 m",
+    "problem": "Measured along the fingers in S10 f1260: Gorvan's finger (cast by his shield) stays black to X≈43 m (x 520). Ria's finger is black only at X≈10-17 m and is gone by X≈23 m (x 370: 108,51,0 against a band of 143,71,0). Siel's finger behaves the same. Ine's, now at Y=2.6, sits in the soft band edge and reads violet for its first metres (x 170: 103,57,107). So 'four black fingers crawl to the King' reads as one long finger, and it is the wrong one, plus three stubs. The tip that must touch the hem in S12 is invisible. Physics: with the 0.53° sun the penumbra at 40-48 m is 0.37-0.44 m, wider than Ria's neck and head (about 0.2 m), so her tip has no umbra at any quality. The draft shadow_resolution_scale of 0.5 also erases the torso umbra (X 25-38 m).",
+    "fix": "First check S10 f1260 at final quality and 100% scale (shadow_resolution_scale 1.0). If the fingers still fade, key WLD_Sun.angle to 0.15° for S09-S13 only (penumbra 0.13 m at 48 m) and keep 0.53° elsewhere; note the deviation in BIBLE §2.5. If Gorvan's shield finger still runs ahead of Ria's, characters should carry the shield lower in S10 (top ≤1.7 m) so its tip stays behind hers."
+   },
+   {
+    "shots": [
+     "S12",
+     "S11"
+    ],
+    "frames": [
+     1520,
+     1540,
+     1595,
+     1420
+    ],
+    "severity": "major",
+    "owner": "armies",
+    "title": "G1 debris lobes cast 150 m violet bands across the S12 plaza and are missing in S09-S11",
+    "problem": "The two 5 m debris lobes at (-25.5,22.5) and (-28.5,-23) cast sun shadows about 150 m long (e≈1.83°) along |y|≈18-27. In all three S12 frames these run past the King and the camera as two huge diagonal violet bands, the largest shapes in frame, dwarfing the four fingers the shot is about. S09, S10 and S11 do not build armies, so the lobes and their bands are absent there. A probe of S11 f1420 at y≈105-125, where the north band would cross the frame, finds nothing. The bands therefore appear from nowhere in S12, which breaks R4 trace continuity.",
+    "fix": "Flatten the debris into a rubble field no more than 1.2 m high spread over |y| 22-40 (shadows of 38 m or less, ending west of x≈+12, short of the King and outside S10's Y ±21), or move the lobes to |y| ≥ 45. Integrator: add a debris-and-heaps-only armies build to the S09-S11 mods so the persistent traces exist in every later shot."
+   },
+   {
+    "shots": [
+     "S03",
+     "S08",
+     "S09",
+     "S15"
+    ],
+    "frames": [
+     300,
+     340,
+     380,
+     970,
+     1080,
+     1150,
+     1195,
+     1912
+    ],
+    "severity": "major",
+    "owner": "integrator",
+    "title": "Mesa top near the gate clips to white (gate-fire inverse-square)",
+    "problem": "The mesa top between the bridge and the drum (X 135-215) clips to white-lavender in S03 (250,75: 226,219,253), S08 f970 (400,288: 252,247,255), all S09 frames (420,200: 255,255,255) and S15 f1912 (640,207: 255,255,255). VK_GateFire_Key is 12.5 MW only 20 m above it, which gives roughly 30-300x the plaza's irradiance between 20 and 80 m from the gate. It reads as a glowing ice sheet or a light leak at the drum foot. castle.py cannot light-link world objects, so the fix has to come from the integrator or world.",
+    "fix": "In render.finish, for shots with castle, add WLD_Mesa as an EXCLUDE receiver on VK_GateFire_Key's existing receiver collection (extend it, do not replace it). The shadowless VK_GateFire_Near (100 kW, cutoff 140 m) then lights the mesa top. Fallback in world: multiply the mesa albedo by clamp((d_gate/120)^2, 0.03, 1). Verify that S09 f1195 shows the strip below about 0.85 display."
+   },
+   {
+    "shots": [
+     "S04",
+     "S07",
+     "S12",
+     "S14"
+    ],
+    "frames": [
+     430,
+     470,
+     896,
+     955,
+     1540,
+     1740
+    ],
+    "severity": "major",
+    "owner": "fx",
+    "title": "FX emitters clip to pure white, breaking the white-gold rule",
+    "problem": "fx emitters lose their hue and clip: S04 beam cores (f430: 253,242,231), the S07 heart hit (f896/f955: 255,255,255), the S12 contact pulse dots (f1540: 232,225,253; they should read violet), and the S14 lens glint at f1740, 4 s before the reveal (255,255,255). White-gold is therefore on screen from S04 onward, which defeats the BIBLE rule that #FFF3D6 first appears at S14 f1817.",
+    "fix": "Scale the strengths so peaks stay below about 0.9 display and keep their hue: in the S04 _beam_mat use 0.2*inten instead of 0.45*inten and core_k 1.5 instead of 3.0 (the core should read #FFE2A8); multiply M_FX_HeartHit and M_FX_ShieldSpot by 0.4; multiply the S12 pulse emission by 0.3, coloured #8A5CFF; multiply M_FX_FocusGlow and M_FX_LensGlint by 0.35 until S14 local f88, then ramp up. Probe that the max channel stays below 250 everywhere except S14 f1817 onward and the S15 flash."
+   },
+   {
+    "shots": [
+     "S15"
+    ],
+    "frames": [
+     1912
+    ],
+    "severity": "major",
+    "owner": "fx",
+    "title": "Dash afterimages are generic glowing mannequins, not Ria",
+    "problem": "The three afterimages use fx's _ghost_mesh, a generic running figure: bald round head, arms spread, no hood, cape or blade. At f1912 they read as two glowing wooden dolls chasing a black Ria silhouette, not as echoes of her. They are also keyed at y=0, while Ria lunges +0.35 m in y at f42-48.",
+    "fix": "Move the afterimages to characters, which owns Ria's mesh: for each frame, copy her evaluated body, armour, cape and blade from f-2, f-4 and f-6 into PTY_RIA_Ghost_0..2 with fx's ghost material (alpha 0.6/0.4/0.2), and update the CONTRACT ownership table. If fx keeps them, at least model a hood, half-cape and forward blade on _ghost_mesh, match the lunge pose, and take y from the characters' S15 offsets."
+   },
+   {
+    "shots": [
+     "S04"
+    ],
+    "frames": [
+     430,
+     470
+    ],
+    "severity": "major",
+    "owner": "fx",
+    "title": "Glowing ball floats about 15 m above the beam focus",
+    "problem": "In f430 (around 570,125) and f470 (around 205,125) a soft round glow hovers well above the spot, detached from both the plume and the ground, and reads as a second sun. It is FX_SpotHaze (fx.py:1036): a 90x64 m card in 'round' mode centred at z=16 m and 6 m east of the front.",
+    "fix": "Lower the card so its bright part sits at z≈3-4 m with the bottom edge at the ground. Replace the round falloff with a vertical gradient (brightest at the base, gone by about 30 m), stretched along the +X smoke drift, and cut the intensity from 0.35*inten to 0.15*inten."
+   },
+   {
+    "shots": [
+     "S03"
+    ],
+    "frames": [
+     300,
+     340,
+     380
+    ],
+    "severity": "major",
+    "owner": "integrator",
+    "title": "S03 is still filled by the Southspur; canyon pour and golem heads unreadable",
+    "problem": "At z=95 the sightline from (-487,-650) to (90,-120,-10) passes only about 3 m above the spur top at X=-147. The spur cliff and the 12 dishes fill the lower 60% of every frame. The canyon's west arc where the Faded pour over is not visible, and none of the five golem heads can be made out in any of the three frames. Only a band of specks on the plain at mid-right shows.",
+    "fix": "Set CAM_S03 to (-487,-650,200) -> (90,-120,-10) at 135 mm. The sightline then passes about 46 m above the spur top, which puts the spur and the dishes (top about 41 m) below the frame bottom and centres the arc near θ≈200°, around (85,-113). Verify by projection before rendering. Alternatively, move the camera east of the spur's sightline."
+   },
+   {
+    "shots": [
+     "S07"
+    ],
+    "frames": [
+     870,
+     896
+    ],
+    "severity": "minor",
+    "owner": "characters",
+    "title": "Gorvan's bronze mirror reads as a black slab",
+    "problem": "Gorvan's convex mirror (pixel 630,260: 48,24,18) is black in S07. Its reflected view ray points at the north sky about 44° up, and reflections see only 0.1x the sky because of the world's Is Camera Ray split. Siel's ring lens likewise reads as dark brown glass. armies already added a reflected-sky emission term to their mirror shields for exactly this reason.",
+    "fix": "Add the same term to Gorvan's shield front and the glossy part of Siel's lens: emission = fresnel * mix(act fog colour, zenith colour, reflect.z) * metal tint * about 0.6. Leave it off in S13 so the silhouettes hold."
+   },
+   {
+    "shots": [
+     "S06"
+    ],
+    "frames": [
+     782,
+     830
+    ],
+    "severity": "minor",
+    "owner": "fx",
+    "title": "Smoke column looks thin, yet its shadow is total black",
+    "problem": "At f830 the ridge line and a dim sun disc (387,65) show through the column, but its shadow-only card drops the ground and the party to pitch black. Thin, see-through smoke casting a total shadow looks inconsistent. The timing itself is right: the sun pixel changes from 255,230,212 at f740 to smoke grey at f782.",
+    "fix": "Raise the column core density 2-3x along the camera-to-sun line for local f30-119, or add Volume Absorption in the core, so transmittance at the sun disc is below 0.05. Alternatively, make the shadow card about 15% transmissive to match the column's visible thickness."
+   },
+   {
+    "shots": [
+     "S03",
+     "S16"
+    ],
+    "frames": [
+     340,
+     2090
+    ],
+    "severity": "minor",
+    "owner": "castle",
+    "title": "Castle seams and cracks clip to near-white",
+    "problem": "In S03 the drum seams (545,40: 211,203,246) and the gate flame read as white neon tubes at seam gain 14. In S16 the crack-lit upper ribs reach 245,227,205 by f2090, which is essentially the reserved #FFF3D6, instead of crack gold #FFD27A.",
+    "fix": "S03: seam_gain 14 -> 7 and gate flame gain 7 -> 4. S16: change the crack strength from (6+14*tip)*ksun to (2.5+6*tip)*(1+band), so the brightest crack stays near #FFD27A after AgX at +1 EV."
+   },
+   {
+    "shots": [
+     "S01"
+    ],
+    "frames": [
+     60,
+     100,
+     140
+    ],
+    "severity": "minor",
+    "owner": "fx",
+    "title": "Stowed dishes glow as two lamp-like 'eyes' beside the castle base",
+    "problem": "At glow 0.15-0.4 the 12 sun-facing dishes on Southspur merge into two bright round blobs on the horizon right of the castle (about 565-590, 285) in all three frames. At 4 km they read as a pair of lamps or eyes rather than as dishes.",
+    "fix": "Set _dish_glow for S01 to 0.03-0.08, or stow the dishes tilted down so their front glow faces away from the camera."
+   },
+   {
+    "shots": [
+     "S13"
+    ],
+    "frames": [
+     1620,
+     1668,
+     1720
+    ],
+    "severity": "minor",
+    "owner": "fx",
+    "title": "Drain strip does not read as grey",
+    "problem": "The drain (X 25.4 -> 23.5 to 54, Y ±0.6) should show at the frame bottom as a grey strip creeping toward Ria. It reads only as a dark brown smudge merging into Ria's black finger at the bottom right (row 290: 95,49,12 fading to 19,17,17); no neutral grey shows against the gold band.",
+    "fix": "In S13, apply the drain as a luminance-preserving desaturation (grey at the same value as the gold ground) over its 1.2 m width, and raise its grey emission from 0.035 to about 0.1, so a neutral stripe shows beside the black finger."
+   },
+   {
+    "shots": [
+     "S08"
+    ],
+    "frames": [
+     970
+    ],
+    "severity": "minor",
+    "owner": "characters",
+    "title": "Slung mirror shield throws a clipped sun glint at the frame edge",
+    "problem": "With the shield slung on Gorvan's back, its convex mirror faces west and reflects the low sun straight back into the camera. The result is a clipped white-orange block at the right frame edge (750,260: 255,248,236).",
+    "fix": "In S06 and S08, sling the shield with its riveted back facing outward, or raise the mirror's roughness from 0.08 to about 0.35 while slung."
+   },
+   {
+    "shots": [
+     "S06"
+    ],
+    "frames": [
+     740,
+     782,
+     830
+    ],
+    "severity": "minor",
+    "owner": "characters",
+    "title": "Siel's raised ring lens is cut by the frame top",
+    "problem": "In all three S06 frames the 2.2 m ring is cut by the top edge as a large dark arc at top centre (about 400-530, 0-20), sitting over the smoke column and the sun.",
+    "fix": "Carry the ring edge-on and lower in S06 (staff angled forward, ring top at 2.4 m or less), as is already done in S08 and S10."
+   },
+   {
+    "shots": [
+     "S09",
+     "S11",
+     "S12"
+    ],
+    "frames": [
+     1195,
+     1420,
+     1520
+    ],
+    "severity": "minor",
+    "owner": "demonking",
+    "title": "King reads as a flat-topped box with a birdcage on it",
+    "problem": "From behind (S12) and from the front (S09 f1195, S11), the cloak's top edge is a straight horizontal line at shoulder height and the small head cage sits on top of it. The collar ribs do not break that line, so the King reads as a dark booth or shrine rather than a broad bell-shouldered figure.",
+    "fix": "Curve the cloak's top pin row over the 4 m shoulder ring and drop its outer corners about 0.5 m so the shoulders slope. Thicken the six collar ribs from 0.15 to 0.25 m and give their outer faces seam glow so they read against the sky."
+   },
+   {
+    "shots": [
+     "S09"
+    ],
+    "frames": [
+     1080,
+     1150,
+     1195
+    ],
+    "severity": "minor",
+    "owner": "integrator",
+    "title": "Sun-facing backs clip in S09",
+    "problem": "In the left foreground Gorvan's sun-facing armour clips (150,180: 255,250,239) and reads as a white-hot copper mannequin, and the drum is a very bright tan. Sun-facing vertical surfaces get G/sin(e), about 25x the ground, at exposure 0.",
+    "fix": "Set shots.py S09 exposure to -0.7 and confirm the fire-lit plaza still has highlights, or have characters scale the GOR armour albedo by 0.6 in S09."
+   }
+  ],
+  "strengths": [
+   "Sun geometry is consistent across the film: every sun shadow runs +X (S02 fans toward the camera, golem shadows in S04/S05 point east, the fingers in S09-S12 point at the King). The S02 sun disc lands at the projected position (about 210,108 against a computed 214,114).",
+   "The core three-light logic works in S10/S11: the gold band's half-width measures about 3.1 m near x=0, the fingers sit inside it, the violet band lies east of the King on the bridge deck, and the bridge posts' fire shadows point west, all as BIBLE §2.5 describes.",
+   "The S06 occlusion is timed on the clock: the sun pixel changes from 255,230,212 at f740 to smoke grey at f782 just as the party drops into shadow, and the cold flare lights the smoke from inside.",
+   "The S01 seam descent reads cleanly over f60, f100 and f140, matching clock.seam_z, with the gate flame on by f140.",
+   "The S13 half-sunk sun sits on the ridge at about the predicted size, chest-high between Gorvan's shield and Ria's blade, and the S13 composition holds still across all three frames.",
+   "The S14 relay is geometrically coherent: the beam ends at the projected shield centre (about 384,199), runs to the lens and then to the vertical blade, and the blade first goes white at f1817."
+  ]
+ }
+]
